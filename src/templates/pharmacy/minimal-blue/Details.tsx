@@ -8,6 +8,7 @@ import {
   safeCloudinaryImage,
   StoreRegistrationsBlock,
 } from '../../../components/shared.js';
+import { ContactInquiryFormCard } from '../../../pages/ContactUsPage.js';
 import type { TemplateProps } from '../../../types/index.js';
 
 type Profile = TemplateProps['data']['pharmacy'];
@@ -167,5 +168,8 @@ export function Details({ data }: TemplateProps) {
       {about.length > 0 && <section><h2>About the pharmacy</h2>{about.map((copy, i) => <p key={i}>{copy}</p>)}</section>}
       {w.healthInfoText && <section><h2>Health information</h2><p>{w.healthInfoText}</p></section>}
     </div>}
+    <div id="mb-contact-form" className="mb-contact-form-wrap">
+      <ContactInquiryFormCard data={data} tone="light" />
+    </div>
   </div>;
 }
