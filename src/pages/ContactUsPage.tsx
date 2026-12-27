@@ -28,13 +28,11 @@ const SUBJECT_SUGGESTIONS = [
   'General Feedback',
 ];
 
-export function ContactUsPage({
+export function ContactInquiryFormCard({
   data,
-  minimalBlue = false,
   tone = 'light',
 }: {
   data: PublicPharmacySiteData;
-  minimalBlue?: boolean;
   tone?: 'light' | 'dark' | 'warm';
 }) {
   const { pharmacy, website } = data;
@@ -111,6 +109,183 @@ export function ContactUsPage({
       setSubmitting(false);
     }
   };
+
+  return (
+    <div className={`${cardClass} space-y-5`}>
+      <div className="space-y-1">
+        <h2 className={`text-xl font-bold ${headingText}`}>Send Us an Inquiry</h2>
+        <p className={`text-xs sm:text-sm ${mutedText}`}>
+          Messages submitted here go directly to {pharmacy.name}&apos;s Pharmacy Client Panel for
+          quick follow-up.
+        </p>
+      </div>
+
+      {isPreviewMode ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          Preview Mode: Live inquiry submission activates once this website is published and mapped
+          in Super Admin.
+        </div>
+      ) : null}
+
+      {submittedRecord ? (
+        <div
+          role="status"
+          className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-3"
+        >
+          <CheckCircle2 className="h-10 w-10 text-[#16A34A] mx-auto" />
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-slate-900">Inquiry Sent to {pharmacy.name}</h3>
+            <p className="text-xs text-slate-600">
+              Reference ID: <span className="font-mono font-semibold">{submittedRecord.id}</span>.
+              Our pharmacy team will reach back on your phone number shortly.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSubmittedRecord(null)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-white px-4 py-2 text-xs font-semibold text-[#0E7C42] hover:bg-emerald-50 cursor-pointer"
+          >
+            Send Another Inquiry
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {submitError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+              {submitError}
+            </div>
+          ) : null}
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="inq-name" className="block text-xs font-semibold">
+                Your Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="inq-name"
+                type="text"
+                value={visitorName}
+                onChange={(e) => setVisitorName(e.target.value)}
+                placeholder="e.g. Saurabh Tiwari"
+                className={inputClass}
+              />
+              {fieldErrors.visitorName ? (
+                <p className="text-[11px] text-red-600">{fieldErrors.visitorName}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="inq-phone" className="block text-xs font-semibold">
+                Phone Number <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="inq-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g. +91 98390 12345"
+                className={inputClass}
+              />
+              {fieldErrors.phone ? (
+                <p className="text-[11px] text-red-600">{fieldErrors.phone}</p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label htmlFor="inq-email" className="block text-xs font-semibold">
+                Email <span className={`font-normal ${mutedText}`}>(Optional)</span>
+              </label>
+              <input
+                id="inq-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className={inputClass}
+              />
+              {fieldErrors.email ? (
+                <p className="text-[11px] text-red-600">{fieldErrors.email}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="inq-subject" className="block text-xs font-semibold">
+                Enquiry Topic
+              </label>
+              <select
+                id="inq-subject"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className={inputClass}
+              >
+                {SUBJECT_SUGGESTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="inq-message" className="block text-xs font-semibold">
+              Message / Medicine Details <span className="text-red-500">*</span>
+            </label>
+            <textarea
+              id="inq-message"
+              rows={5}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Ask about medicine availability, home delivery area, or store timing..."
+              className={inputClass}
+            />
+            {fieldErrors.message ? (
+              <p className="text-[11px] text-red-600">{fieldErrors.message}</p>
+            ) : null}
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting || isPreviewMode}
+            style={{ backgroundColor: website.primaryColor }}
+            className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <Send className="h-4 w-4" />
+            {isPreviewMode
+              ? 'Disabled in Preview Mode'
+              : submitting
+                ? 'Sending Inquiry...'
+                : 'Submit Inquiry'}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export function ContactUsPage({
+  data,
+  minimalBlue = false,
+  tone = 'light',
+}: {
+  data: PublicPharmacySiteData;
+  minimalBlue?: boolean;
+  tone?: 'light' | 'dark' | 'warm';
+}) {
+  const { pharmacy, website } = data;
+  const isDark = tone === 'dark';
+  const isWarm = tone === 'warm';
+
+  const cardClass = isDark
+    ? 'rounded-2xl border border-slate-800 bg-slate-900/90 p-5 sm:p-6 text-slate-200'
+    : isWarm
+      ? 'rounded-2xl border border-amber-900/15 bg-white p-5 sm:p-6 text-stone-800 shadow-2xs'
+      : 'rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 text-slate-800 shadow-2xs';
+
+  const headingText = isDark ? 'text-white' : isWarm ? 'text-amber-950' : 'text-slate-900';
+  const mutedText = isDark ? 'text-slate-400' : isWarm ? 'text-stone-500' : 'text-slate-600';
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-6">
@@ -215,155 +390,7 @@ export function ContactUsPage({
 
         {/* Right: Contact Us Inquiry Form -> Routes to Pharmacy Owner Client Panel */}
         <div className="lg:col-span-7">
-          <div className={`${cardClass} space-y-5`}>
-            <div className="space-y-1">
-              <h2 className={`text-xl font-bold ${headingText}`}>Send Us an Inquiry</h2>
-              <p className={`text-xs sm:text-sm ${mutedText}`}>
-                Messages submitted here go directly to {pharmacy.name}&apos;s Pharmacy Client Panel
-                for quick follow-up.
-              </p>
-            </div>
-
-            {isPreviewMode ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-                Preview Mode: Live inquiry submission activates once this website is published and
-                mapped in Super Admin.
-              </div>
-            ) : null}
-
-            {submittedRecord ? (
-              <div
-                role="status"
-                className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-3"
-              >
-                <CheckCircle2 className="h-10 w-10 text-[#16A34A] mx-auto" />
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-slate-900">
-                    Inquiry Sent to {pharmacy.name}
-                  </h3>
-                  <p className="text-xs text-slate-600">
-                    Reference ID: <span className="font-mono font-semibold">{submittedRecord.id}</span>
-                    . Our pharmacy team will reach back on your phone number shortly.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSubmittedRecord(null)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 bg-white px-4 py-2 text-xs font-semibold text-[#0E7C42] hover:bg-emerald-50 cursor-pointer"
-                >
-                  Send Another Inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {submitError ? (
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
-                    {submitError}
-                  </div>
-                ) : null}
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="inq-name" className="block text-xs font-semibold">
-                      Your Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="inq-name"
-                      type="text"
-                      value={visitorName}
-                      onChange={(e) => setVisitorName(e.target.value)}
-                      placeholder="e.g. Saurabh Tiwari"
-                      className={inputClass}
-                    />
-                    {fieldErrors.visitorName ? (
-                      <p className="text-[11px] text-red-600">{fieldErrors.visitorName}</p>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="inq-phone" className="block text-xs font-semibold">
-                      Phone Number <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="inq-phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="e.g. +91 98390 12345"
-                      className={inputClass}
-                    />
-                    {fieldErrors.phone ? (
-                      <p className="text-[11px] text-red-600">{fieldErrors.phone}</p>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="inq-email" className="block text-xs font-semibold">
-                      Email <span className={`font-normal ${mutedText}`}>(Optional)</span>
-                    </label>
-                    <input
-                      id="inq-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className={inputClass}
-                    />
-                    {fieldErrors.email ? (
-                      <p className="text-[11px] text-red-600">{fieldErrors.email}</p>
-                    ) : null}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="inq-subject" className="block text-xs font-semibold">
-                      Enquiry Topic
-                    </label>
-                    <select
-                      id="inq-subject"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      className={inputClass}
-                    >
-                      {SUBJECT_SUGGESTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="inq-message" className="block text-xs font-semibold">
-                    Message / Medicine Details <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    id="inq-message"
-                    rows={5}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Ask about medicine availability, home delivery area, or store timing..."
-                    className={inputClass}
-                  />
-                  {fieldErrors.message ? (
-                    <p className="text-[11px] text-red-600">{fieldErrors.message}</p>
-                  ) : null}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting || isPreviewMode}
-                  style={{ backgroundColor: website.primaryColor }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-                >
-                  <Send className="h-4 w-4" />
-                  {isPreviewMode ? 'Disabled in Preview Mode' : submitting ? 'Sending Inquiry...' : 'Submit Inquiry'}
-                </button>
-              </form>
-            )}
-          </div>
+          <ContactInquiryFormCard data={data} tone={tone} />
         </div>
       </div>
     </div>

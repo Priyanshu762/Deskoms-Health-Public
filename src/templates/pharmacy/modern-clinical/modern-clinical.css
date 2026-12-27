@@ -981,7 +981,196 @@
   text-decoration: underline;
 }
 
+/* Additions: WhatsApp buttons, Services/WhatsApp/Health Tips band & Inline Contact Form */
+.mc03 .mc-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 150ms ease;
+}
+
+.mc03 .mc-wa-btn:hover {
+  background: #15803d;
+}
+
+.mc03 .mc-btn-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 18px;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.mc03 .mc-btn-wa:hover {
+  background: #15803d;
+}
+
+.mc03 .mc-care-band {
+  padding-block: 24px 10px;
+}
+
+.mc03 .mc-care-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 1024px) {
+  .mc03 .mc-care-grid {
+    grid-template-columns: 1.25fr 1fr 0.95fr;
+    align-items: stretch;
+  }
+}
+
+.mc03 .mc-care-card {
+  background: var(--mc-white);
+  border: 1px solid var(--mc-line);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mc03 .mc-care-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mc-ink);
+}
+
+.mc03 .mc-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mc03 .mc-service-tile {
+  background: var(--mc-sage-soft);
+  border: 1px solid var(--mc-line);
+  border-radius: 12px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.mc03 .mc-service-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mc-white);
+  color: var(--mc-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--mc-line);
+}
+
+.mc03 .mc-service-label {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--mc-ink);
+}
+
+.mc03 .mc-care-promo {
+  background: linear-gradient(135deg, var(--mc-forest-deep) 0%, var(--mc-brand) 100%);
+  border: 1px solid rgba(210, 164, 94, 0.35);
+  border-radius: 18px;
+  padding: 20px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.mc03 .mc-care-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #f9e6c3;
+}
+
+.mc03 .mc-care-promo-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.mc03 .mc-care-promo-copy {
+  margin: 0;
+  font-size: 13px;
+  color: #e6efe8;
+  line-height: 1.45;
+}
+
+.mc03 .mc-care-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+
+.mc03 .mc-care-outline-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.mc03 .mc-tip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  background: var(--mc-line);
+}
+
+.mc03 .mc-tip-dot.is-active {
+  background: var(--mc-brand);
+}
+
+.mc03 .mc-contact-form-wrap {
+  margin-top: 22px;
+  scroll-margin-top: 84px;
+}
+
+.mc03 .mc-section-title,
+.mc03 #contact-form {
+  scroll-margin-top: 84px;
+}
+
 .mc03 .mc-footer-bottom {
+
   margin-top: 24px;
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);

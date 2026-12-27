@@ -48,3 +48,11 @@
   background-size: 200% 100%;
   animation: publicSiteShimmer 1.6s ease-in-out infinite;
 }
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+}
+
+.font-editorial-body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}

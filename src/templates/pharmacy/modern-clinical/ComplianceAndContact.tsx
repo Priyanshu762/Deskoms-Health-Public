@@ -7,6 +7,7 @@ import {
   getRegistrationItems,
 } from '../../../components/shared.js';
 import { PublicFooterPageLinks } from '../../../components/PublicPageChrome.js';
+import { ContactInquiryFormCard } from '../../../pages/ContactUsPage.js';
 import { usePublicPage } from '../../../engine/PublicRouterContext.js';
 import type { TemplateProps } from '../../../types/index.js';
 import {
@@ -241,7 +242,6 @@ export function PharmacyInfoSection({ data }: TemplateProps) {
 
 export function ContactAndQrSection({ data }: TemplateProps) {
   const { pharmacy: p, website: w } = data;
-  const { navigatePage } = usePublicPage();
 
   const { phone, whatsapp, email } = p.contact;
   const address =
@@ -315,13 +315,9 @@ export function ContactAndQrSection({ data }: TemplateProps) {
             </dl>
 
             <div className="pt-2 mt-auto flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => navigatePage('contact')}
-                className="mc-btn-secondary w-full"
-              >
+              <a href="#contact-form" className="mc-btn-secondary w-full">
                 Send an Online Enquiry
-              </button>
+              </a>
             </div>
           </div>
 
@@ -408,6 +404,10 @@ export function ContactAndQrSection({ data }: TemplateProps) {
             )}
           </div>
         </div>
+
+        <div id="contact-form" className="mc-contact-form-wrap">
+          <ContactInquiryFormCard data={data} tone="light" />
+        </div>
       </div>
     </section>
   );
@@ -466,6 +466,15 @@ export function FooterSection({ data }: TemplateProps) {
             <div className="mc-footer-links">
               {p.contact.phone && (
                 <a href={formatTelUrl(p.contact.phone)}>{p.contact.phone}</a>
+              )}
+              {p.contact.whatsapp && (
+                <a
+                  href={formatWhatsAppUrl(p.contact.whatsapp, p.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp: {p.contact.whatsapp}
+                </a>
               )}
               {p.contact.email && (
                 <a href={`mailto:${p.contact.email}`}>{p.contact.email}</a>

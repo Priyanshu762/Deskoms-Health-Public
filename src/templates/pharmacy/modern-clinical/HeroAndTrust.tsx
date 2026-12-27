@@ -1,6 +1,25 @@
-import { useState } from 'react';
-import { ArrowDownRight, Clock, MapPin, Menu, Phone, X } from 'lucide-react';
-import { formatTelUrl, stockConfirmationLabel } from '../../../components/shared.js';
+import { useMemo, useState } from 'react';
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Bike,
+  ClipboardCheck,
+  Clock,
+  HeartPulse,
+  Leaf,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  Pill,
+  Stethoscope,
+  X,
+} from 'lucide-react';
+import {
+  formatTelUrl,
+  formatWhatsAppUrl,
+  stockConfirmationLabel,
+} from '../../../components/shared.js';
 import { usePublicPage } from '../../../engine/PublicRouterContext.js';
 import type { TemplateProps } from '../../../types/index.js';
 import {
@@ -16,6 +35,7 @@ export function HeaderAndHero({ data }: TemplateProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const phone = p.contact.phone;
+  const whatsapp = p.contact.whatsapp;
   const locationShort = [p.address.city, p.address.state].filter(Boolean).join(', ');
   const fullLocation = [
     p.address.street,
@@ -128,6 +148,18 @@ export function HeaderAndHero({ data }: TemplateProps) {
           </nav>
 
           <div className="mc-header-actions">
+            {whatsapp && (
+              <a
+                href={formatWhatsAppUrl(whatsapp, p.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mc-wa-btn"
+              >
+                <MessageCircle size={15} aria-hidden="true" />
+                <span className="mc-call-btn-label-full">WhatsApp</span>
+                <span className="mc-call-btn-label-short">WA</span>
+              </a>
+            )}
             {phone && (
               <a href={formatTelUrl(phone)} className="mc-call-btn">
                 <Phone size={16} aria-hidden="true" />
@@ -173,8 +205,20 @@ export function HeaderAndHero({ data }: TemplateProps) {
                       <span>Call Pharmacy</span>
                     </a>
                   ) : (
-                    <a href="#contact" className="mc-btn-primary">
+                    <a href="#contact-form" className="mc-btn-primary">
                       <span>Contact Pharmacy</span>
+                    </a>
+                  )}
+
+                  {whatsapp && (
+                    <a
+                      href={formatWhatsAppUrl(whatsapp, p.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mc-btn-wa"
+                    >
+                      <MessageCircle size={17} aria-hidden="true" />
+                      <span>Message on WhatsApp</span>
                     </a>
                   )}
 
@@ -235,9 +279,149 @@ export function HeaderAndHero({ data }: TemplateProps) {
 
           {/* C. Lightweight Trust & Disclosure Strip */}
           <TrustAndDisclosureStrip data={data} />
+
+          {/* D. Services, WhatsApp Prescription Order & Health Tips */}
+          <ServicesAndCareBand data={data} />
         </>
       )}
     </>
+  );
+}
+
+function ServicesAndCareBand({ data }: TemplateProps) {
+  const { pharmacy: p, website: w } = data;
+  const [activeTipIdx, setActiveTipIdx] = useState(0);
+
+  const healthTips = useMemo(() => {
+    const tips: Array<{ title: string; body: string }> = [];
+    if (w.healthInfoText?.trim()) {
+      tips.push({ title: 'Store Health Advisory', body: w.healthInfoText.trim() });
+    }
+    tips.push(
+      {
+        title: 'Use medicines only as prescribed',
+        body: 'Avoid self-medication and consult a qualified pharmacist.',
+      },
+      {
+        title: 'Check expiry & batch details',
+        body: 'Always inspect blister pack seals and store medicines cleanly.',
+      },
+      {
+        title: 'Complete your full course',
+        body: 'Finish prescribed antibiotics even if symptoms improve early.',
+      },
+      {
+        title: 'Drink adequate pure water',
+        body: 'Take oral tablets with a full glass of water unless advised otherwise.',
+      },
+    );
+    return tips;
+  }, [w.healthInfoText]);
+
+  const currentTip = healthTips[activeTipIdx % healthTips.length];
+  const showDelivery = Boolean(w.showHomeDelivery && p.homeDeliveryAvailable);
+
+  const services = [
+    ...(showDelivery ? [{ label: 'Home Delivery', icon: Bike }] : []),
+    { label: 'Prescription Support', icon: ClipboardCheck },
+    { label: 'Generic Medicines', icon: Pill },
+    { label: 'Health & Wellness', icon: HeartPulse },
+    { label: 'Medicine Guidance', icon: Stethoscope },
+  ];
+
+  return (
+    <section id="services" className="mc-care-band" aria-label="Services, WhatsApp ordering and health tips">
+      <div className="mc-wrap mc-care-grid">
+        <div className="mc-care-card">
+          <h2 className="mc-care-title">Our Services</h2>
+          <div className="mc-service-grid">
+            {services.map((srv) => {
+              const Icon = srv.icon;
+              return (
+                <div key={srv.label} className="mc-service-tile">
+                  <span className="mc-service-icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
+                  <span className="mc-service-label">{srv.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mc-care-promo">
+          <div className="space-y-2">
+            <p className="mc-care-kicker">Direct Pharmacy Desk</p>
+            <h3 className="mc-care-promo-title">Order Medicines Easily</h3>
+            <p className="mc-care-promo-copy">
+              {showDelivery && p.homeDeliveryNote
+                ? `${p.homeDeliveryNote}. Share your prescription or enquiry directly with our counter.`
+                : 'Share your prescription or ask about stock availability directly with our pharmacist.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {p.contact.whatsapp ? (
+              <a
+                href={formatWhatsAppUrl(p.contact.whatsapp, p.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mc-btn-wa"
+              >
+                <MessageCircle size={16} aria-hidden="true" />
+                <span>Order on WhatsApp</span>
+              </a>
+            ) : null}
+            <a href="#contact-form" className="mc-care-outline-btn">
+              Send Enquiry
+            </a>
+          </div>
+        </div>
+
+        <div className="mc-care-card">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="mc-care-title inline-flex items-center gap-1.5">
+              <Leaf size={16} className="text-[var(--mc-brand)]" aria-hidden="true" />
+              Health Tips
+            </h3>
+            <button
+              type="button"
+              onClick={() => setActiveTipIdx((i) => (i + 1) % healthTips.length)}
+              className="mc-inline-link"
+            >
+              Next <ArrowRight size={13} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3 mt-3">
+            <img
+              src="/images/health-tip-water.jpg"
+              alt="Health tip hydration"
+              className="h-16 w-16 rounded-xl object-cover border border-[var(--mc-line)] shrink-0"
+            />
+            <div className="space-y-1 min-w-0">
+              <p className="text-xs font-bold text-[var(--mc-ink)] leading-snug">
+                {currentTip.title}
+              </p>
+              <p className="text-xs text-[var(--mc-muted)] leading-snug">{currentTip.body}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-1.5 mt-3">
+            {healthTips.slice(0, 4).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Show health tip ${idx + 1}`}
+                onClick={() => setActiveTipIdx(idx)}
+                className={`mc-tip-dot ${
+                  idx === activeTipIdx % Math.min(4, healthTips.length) ? 'is-active' : ''
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
