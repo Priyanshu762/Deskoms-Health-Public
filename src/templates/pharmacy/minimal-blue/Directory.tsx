@@ -12,7 +12,6 @@ import {
   MessageCircle,
   Phone,
   Pill,
-  Plus,
   Search,
   ShieldCheck,
   Stethoscope,
@@ -61,7 +60,7 @@ function summarizeTimings(timings: TemplateProps['data']['pharmacy']['timings'])
   const first = openDays[0];
   return {
     hoursLine: `${format12HourTime(first.openTime)} – ${format12HourTime(first.closeTime)}`,
-    daysLine: openDays.length === 7 ? '(7 Days a Week)' : `(${openDays.length} Days a Week)`,
+    daysLine: openDays.length === 7 ? 'Open 7 days a week' : `Open ${openDays.length} days a week`,
   };
 }
 
@@ -145,6 +144,8 @@ export function Directory({ data }: TemplateProps) {
   const showDelivery = Boolean(w.showHomeDelivery && p.homeDeliveryAvailable);
   const phone = p.contact.phone;
   const whatsapp = p.contact.whatsapp;
+  const cityState = [p.address.city, p.address.state].filter(Boolean).join(', ');
+  const fullShortAddress = [p.address.street, p.address.city].filter(Boolean).join(', ');
 
   const healthTips = useMemo(() => {
     const tips: Array<{ title: string; body: string }> = [];
@@ -175,11 +176,11 @@ export function Directory({ data }: TemplateProps) {
   const currentTip = healthTips[activeTipIdx % healthTips.length];
 
   const services = [
-    ...(showDelivery ? [{ label: 'Home Delivery', icon: Bike }] : []),
-    { label: 'Prescription Support', icon: ClipboardCheck },
-    { label: 'Generic Medicines', icon: Pill },
-    { label: 'Health & Wellness', icon: HeartPulse },
-    { label: 'Medicine Guidance', icon: Stethoscope },
+    ...(showDelivery ? [{ label: 'Home Delivery', desc: p.homeDeliveryNote || 'Local doorstep delivery', icon: Bike }] : []),
+    { label: 'Prescription Support', desc: 'Checked by registered staff', icon: ClipboardCheck },
+    { label: 'Generic & Branded', desc: 'Wide verified medicine range', icon: Pill },
+    { label: 'Health & Wellness', desc: 'OTC, nutrition & daily care', icon: HeartPulse },
+    { label: 'Medicine Guidance', desc: 'Dosage & storage advice', icon: Stethoscope },
   ];
 
   const clear = () => {
@@ -188,78 +189,61 @@ export function Directory({ data }: TemplateProps) {
     search.current?.focus();
   };
 
+  const jumpToDirectory = (status?: string) => {
+    if (status) setStatusFilter(status);
+    results.current?.scrollIntoView({ block: 'start' });
+    results.current?.focus({ preventScroll: true });
+  };
+
   return (
     <>
-      {/* Full Pharmacy-First Minimal Blue Hero */}
+      {/* Daylight Swiss-Clinical Split Hero (distinct from Template 1 dark banner) */}
       <section className="mb-hero" aria-labelledby="mb-headline">
-        <img
-          src="/images/pharmacy-hero-bg.jpg"
-          alt=""
-          aria-hidden="true"
-          className="mb-hero-bg"
-        />
-        <div className="mb-hero-overlay" aria-hidden="true" />
         <div className="mb-wrap mb-hero-grid">
           <div className="mb-hero-main">
             <span className="mb-kicker">
               <ShieldCheck size={14} aria-hidden="true" />
-              {w.showLicence && primaryLicence?.issuingAuthority
-                ? primaryLicence.issuingAuthority
-                : w.showMedicines
-                  ? 'Public medicine directory'
-                  : 'Pharmacy information'}
+              <span>
+                {w.showLicence && primaryLicence?.issuingAuthority
+                  ? primaryLicence.issuingAuthority
+                  : w.showMedicines
+                    ? 'Public medicine directory'
+                    : 'Pharmacy information'}
+              </span>
             </span>
+
             <h1 id="mb-headline">
               {customTitle
                 ? w.heroTitle
                 : p.name || (w.showMedicines ? 'Find medicines at your local pharmacy.' : 'Pharmacy details')}
             </h1>
-            <p className="mb-lead">
-              {w.heroSubtitle ||
-                (w.showMedicines
-                  ? 'Look up medicines and view the latest published stock before visiting.'
-                  : p.tagline)}
-            </p>
 
-            <div className="mb-trust-pills">
-              <span>
-                <CheckCircle2 size={14} aria-hidden="true" /> Genuine Medicines
-              </span>
-              {w.showLicence && (
-                <span>
-                  <BadgeCheck size={14} aria-hidden="true" /> Licence Listed
-                </span>
-              )}
-              {w.showPharmacists && (
-                <span>
-                  <UserCheck size={14} aria-hidden="true" /> Qualified Pharmacist
-                </span>
-              )}
-              {w.showMedicines && (
-                <span>
-                  <ClipboardCheck size={14} aria-hidden="true" /> Stock Directory
-                </span>
-              )}
-            </div>
+            {(w.heroSubtitle || p.tagline) && (
+              <p className="mb-lead">
+                {w.heroSubtitle ||
+                  (w.showMedicines
+                    ? 'Search our live medicine directory and check store details before visiting.'
+                    : p.tagline)}
+              </p>
+            )}
 
             {w.showMedicines && (
-              <>
+              <div className="mb-search-block">
                 <form
                   role="search"
                   className="mb-search"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    results.current?.focus({ preventScroll: true });
-                    results.current?.scrollIntoView({ block: 'start' });
+                    jumpToDirectory();
                   }}
                 >
-                  <Search aria-hidden size={20} />
+                  <Search aria-hidden size={19} />
                   <input
                     ref={search}
                     type="search"
                     aria-label="Search medicines"
                     value={query}
-                    placeholder="Medicine, brand or generic name"
+                    placeholder="Search brand, generic name, strength or category..."
                     onChange={(event) => setQuery(event.target.value)}
                   />
                   {query && (
@@ -271,13 +255,59 @@ export function Directory({ data }: TemplateProps) {
                     Search
                   </button>
                 </form>
-                <p className="mb-fresh" data-alert={warning || review?.status === 'DUE_SOON'}>
-                  {review?.status === 'OVERDUE' && !review.lastConfirmedAt
-                    ? 'Weekly confirmation overdue. Check availability with the pharmacy.'
-                    : stockConfirmationLabel(review)}
-                  {review?.lastConfirmedAt && review.status === 'DUE_SOON' && ' · Review due within 24 hours'}
-                </p>
-              </>
+
+                <div className="mb-hero-meta-row">
+                  <p className="mb-fresh" data-alert={warning || review?.status === 'DUE_SOON'}>
+                    {review?.status === 'OVERDUE' && !review.lastConfirmedAt
+                      ? 'Weekly confirmation overdue. Check availability with the pharmacy.'
+                      : stockConfirmationLabel(review)}
+                    {review?.lastConfirmedAt && review.status === 'DUE_SOON' && ' · Review due within 24 hours'}
+                  </p>
+                </div>
+
+                {stock.totalListed > 0 && (
+                  <div className="mb-stock-chips" aria-label="Filter inventory by stock status">
+                    <button
+                      type="button"
+                      className="mb-chip"
+                      data-active={statusFilter === 'ALL'}
+                      onClick={() => jumpToDirectory('ALL')}
+                    >
+                      <span>All listed</span>
+                      <strong>{stock.totalListed}</strong>
+                    </button>
+                    <button
+                      type="button"
+                      className="mb-chip is-in"
+                      data-active={statusFilter === 'IN_STOCK'}
+                      onClick={() => jumpToDirectory('IN_STOCK')}
+                    >
+                      <span>In stock</span>
+                      <strong>{stock.countsByStatus.IN_STOCK}</strong>
+                    </button>
+                    <button
+                      type="button"
+                      className="mb-chip is-low"
+                      data-active={statusFilter === 'LOW_STOCK'}
+                      onClick={() => jumpToDirectory('LOW_STOCK')}
+                    >
+                      <span>Low stock</span>
+                      <strong>{stock.countsByStatus.LOW_STOCK}</strong>
+                    </button>
+                    {stock.countsByStatus.OUT_OF_STOCK > 0 && (
+                      <button
+                        type="button"
+                        className="mb-chip is-out"
+                        data-active={statusFilter === 'OUT_OF_STOCK'}
+                        onClick={() => jumpToDirectory('OUT_OF_STOCK')}
+                      >
+                        <span>Out of stock</span>
+                        <strong>{stock.countsByStatus.OUT_OF_STOCK}</strong>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
             <div className="mb-hero-ctas">
@@ -292,11 +322,11 @@ export function Directory({ data }: TemplateProps) {
                   Order on WhatsApp
                 </a>
               )}
-              <a href="#mb-contact-form" className="mb-cta-outline">
+              <a href="#mb-contact-form" className="mb-cta-secondary">
                 Send Enquiry
               </a>
               {phone && (
-                <a href={formatTelUrl(phone)} className="mb-cta-outline">
+                <a href={formatTelUrl(phone)} className="mb-cta-ghost">
                   <Phone size={15} aria-hidden="true" />
                   {phone}
                 </a>
@@ -304,142 +334,113 @@ export function Directory({ data }: TemplateProps) {
             </div>
           </div>
 
-          <aside aria-label="Quick pharmacy summary">
-            <span className="mb-icon">
-              <Plus size={27} strokeWidth={3} />
-            </span>
-            <h2>Know before you visit.</h2>
-            <p>
-              {w.showMedicines && w.showLicence && w.showPharmacists
-                ? 'Stock, licence and pharmacist information in one place.'
-                : 'Find pharmacy details and contact information in one place.'}
-            </p>
-            <dl className="mb-aside-list">
-              <div>
-                <dt>Location</dt>
-                <dd>{[p.address.city, p.address.state].filter(Boolean).join(', ') || 'See details below'}</dd>
+          {/* Right: Structured Daylight Store Snapshot Card (stacked labels — zero awkward wrapping) */}
+          <aside className="mb-snapshot" aria-label="Quick pharmacy summary">
+            <div className="mb-snapshot-photo">
+              <img src="/images/pharmacy-hero-bg.jpg" alt="" aria-hidden="true" />
+              <div className="mb-snapshot-tag">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                <span>{timingSummary.daysLine}</span>
               </div>
-              <div>
-                <dt>Hours</dt>
-                <dd>{timingSummary.hoursLine}</dd>
-              </div>
-              {showDelivery && (
+            </div>
+
+            <div className="mb-snapshot-body">
+              <div className="mb-snapshot-head">
                 <div>
-                  <dt>Delivery</dt>
-                  <dd>{p.homeDeliveryNote || 'Available locally'}</dd>
+                  <h2>Know before you visit</h2>
+                  <p>
+                    {w.showMedicines && w.showLicence && w.showPharmacists
+                      ? 'Stock, licence and pharmacist information in one place.'
+                      : 'Key store details and contact information in one place.'}
+                  </p>
                 </div>
-              )}
-            </dl>
+              </div>
+
+              <dl className="mb-snapshot-grid">
+                <div className="mb-stat-cell">
+                  <dt>
+                    <Clock size={13} aria-hidden="true" /> Opening Hours
+                  </dt>
+                  <dd>{timingSummary.hoursLine}</dd>
+                </div>
+                <div className="mb-stat-cell">
+                  <dt>
+                    <MapPin size={13} aria-hidden="true" /> Location
+                  </dt>
+                  <dd>{cityState || 'See details below'}</dd>
+                </div>
+                {showDelivery && (
+                  <div className="mb-stat-cell is-full">
+                    <dt>
+                      <Bike size={13} aria-hidden="true" /> Home Delivery
+                    </dt>
+                    <dd>{p.homeDeliveryNote || 'Available locally'}</dd>
+                  </div>
+                )}
+                {fullShortAddress && (
+                  <div className="mb-stat-cell is-full">
+                    <dt>Store Address</dt>
+                    <dd>{fullShortAddress}</dd>
+                  </div>
+                )}
+                {w.showLicence && (
+                  <div className="mb-stat-cell">
+                    <dt>
+                      <BadgeCheck size={13} aria-hidden="true" /> Drug Licence
+                    </dt>
+                    <dd>{primaryLicence?.licenceNumber || 'Not provided'}</dd>
+                  </div>
+                )}
+                {w.showPharmacists && (
+                  <div className="mb-stat-cell">
+                    <dt>
+                      <UserCheck size={13} aria-hidden="true" /> Pharmacist
+                    </dt>
+                    <dd>
+                      {p.pharmacists.length > 0
+                        ? `${p.pharmacists.length} active on file`
+                        : 'Not provided'}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
           </aside>
         </div>
       </section>
 
-      {/* Overlapping 5-Column Info Strip (matching Template 1) */}
-      <section className="mb-wrap mb-strip-wrap" aria-label="Key store summary">
-        <div className="mb-info-strip">
-          <div className="mb-strip-item">
-            <span className="mb-strip-icon">
-              <Clock size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>Store Timings</strong>
-              <span>{timingSummary.hoursLine}</span>
-              <small>{timingSummary.daysLine}</small>
-            </div>
-          </div>
-
-          <div className="mb-strip-item">
-            <span className="mb-strip-icon is-green">
-              <Phone size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>Call Us</strong>
-              {phone ? (
-                <a href={formatTelUrl(phone)}>{phone}</a>
-              ) : (
-                <span>Not provided</span>
-              )}
-              {p.contact.email && <small>{p.contact.email}</small>}
-            </div>
-          </div>
-
-          <div className="mb-strip-item">
-            <span className="mb-strip-icon">
-              <MapPin size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>Address</strong>
-              <span>{[p.address.street, p.address.city].filter(Boolean).join(', ') || 'Not provided'}</span>
-              <small>{[p.address.state, p.address.pincode].filter(Boolean).join(' – ')}</small>
-            </div>
-          </div>
-
-          <div className="mb-strip-item">
-            <span className="mb-strip-icon is-green">
-              <Bike size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>{showDelivery ? 'Home Delivery' : 'Counter Pickup'}</strong>
-              <span>
-                {showDelivery
-                  ? p.homeDeliveryNote || 'Available near store'
-                  : 'Visit store during opening hours'}
-              </span>
-              {whatsapp && <small>Order on WhatsApp</small>}
-            </div>
-          </div>
-
-          <div className="mb-strip-badge">
-            <ShieldCheck size={19} aria-hidden="true" />
-            <div>
-              <strong>
-                {w.showLicence
-                  ? primaryLicence
-                    ? 'Licence Listed'
-                    : 'Licence Pending'
-                  : 'Store Information'}
-              </strong>
-              <small>
-                {w.showLicence && primaryLicence?.issuingAuthority
-                  ? primaryLicence.issuingAuthority
-                  : 'Direct pharmacy desk'}
-              </small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Services | Order Medicines CTA | Interactive Health Tips */}
-      <section className="mb-wrap mb-care-band" aria-label="Services and health tips">
-        <div className="mb-care-grid">
-          <div className="mb-care-card">
-            <h2 className="mb-care-title">Our Services</h2>
-            <div className="mb-service-grid">
+      {/* Full-Width Hairline Services & Prescription Strip (distinct from Template 1 floating 5-col bar) */}
+      <section className="mb-services-band" aria-label="Pharmacy services and quick ordering">
+        <div className="mb-wrap mb-services-inner">
+          <div className="mb-services-list-wrap">
+            <div className="mb-section-eyebrow">Pharmacy Services</div>
+            <div className="mb-services-grid">
               {services.map((srv) => {
                 const Icon = srv.icon;
                 return (
-                  <div key={srv.label} className="mb-service-tile">
+                  <div key={srv.label} className="mb-service-row">
                     <span className="mb-service-icon" aria-hidden="true">
                       <Icon size={17} />
                     </span>
-                    <span>{srv.label}</span>
+                    <div className="mb-service-copy">
+                      <strong>{srv.label}</strong>
+                      <span>{srv.desc}</span>
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="mb-care-promo">
-            <div>
-              <p className="mb-promo-kicker">Quick Counter Support</p>
-              <h2>Order Medicines Easily</h2>
-              <p className="mb-promo-copy">
-                {showDelivery && p.homeDeliveryNote
-                  ? `${p.homeDeliveryNote}. Send your prescription or stock query directly to our store.`
-                  : 'Send your prescription or ask about medicine availability directly.'}
-              </p>
-            </div>
-            <div className="mb-promo-actions">
+          <div className="mb-order-callout">
+            <p className="mb-order-kicker">Direct Counter Desk</p>
+            <h2>Order Medicines Easily</h2>
+            <p className="mb-order-copy">
+              {showDelivery && p.homeDeliveryNote
+                ? `${p.homeDeliveryNote}. Share your prescription or stock question directly with our store.`
+                : 'Share your prescription or ask about medicine availability directly with our counter.'}
+            </p>
+            <div className="mb-order-actions">
               {whatsapp && (
                 <a
                   href={formatWhatsAppUrl(whatsapp, p.name)}
@@ -451,32 +452,115 @@ export function Directory({ data }: TemplateProps) {
                   Order on WhatsApp
                 </a>
               )}
-              <a href="#mb-contact-form" className="mb-promo-link">
+              <a href="#mb-contact-form" className="mb-cta-secondary">
                 Send Enquiry
               </a>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="mb-care-card">
-            <div className="mb-tips-head">
-              <h2 className="mb-care-title">
-                <Leaf size={15} aria-hidden="true" /> Health Tips
-              </h2>
-              <button
-                type="button"
-                className="mb-tip-next"
-                onClick={() => setActiveTipIdx((i) => (i + 1) % healthTips.length)}
-              >
-                Next <ArrowRight size={13} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="mb-tip-body">
-              <img src="/images/health-tip-water.jpg" alt="Hydration health tip" />
+      {/* Complete Medicine Directory — elevated clean Swiss table */}
+      {w.showMedicines && (
+        <section id="medicines" className="mb-wrap mb-directory" aria-labelledby="mb-directory-title">
+          <div className="mb-directory-shell">
+            <div className="mb-directory-head">
               <div>
-                <strong>{currentTip.title}</strong>
-                <p>{currentTip.body}</p>
+                <h2 id="mb-directory-title" ref={results} tabIndex={-1}>
+                  Medicine directory
+                </h2>
+                <p role="status">
+                  {query || statusFilter !== 'ALL'
+                    ? stock.totalMatching + ' of ' + stock.totalListed + ' medicines'
+                    : stock.totalListed + ' medicines in published inventory.'}
+                </p>
+              </div>
+              <div className="mb-directory-controls">
+                <select
+                  aria-label="Filter medicines by availability"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="ALL">All Availability</option>
+                  {AVAILABILITY_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {availabilityLabel(s)}
+                    </option>
+                  ))}
+                </select>
+                <DownloadStockPdfButton stock={stock} tone="light" compact />
               </div>
             </div>
+
+            {filtered.length ? (
+              <div className="mb-table-wrap">
+                <table className={hospital ? 'mb-hospital' : 'mb-retail'} aria-labelledby="mb-directory-title">
+                  <thead>
+                    <tr>
+                      <th scope="col">Medicine / Generic</th>
+                      <th scope="col">Pack</th>
+                      <th scope="col">Stock</th>
+                      {hospital && (
+                        <>
+                          <th scope="col">Manufacturer</th>
+                          <th scope="col" className="mb-money">
+                            Purchase
+                            <br />
+                            (PTR)
+                          </th>
+                          <th scope="col" className="mb-money">
+                            Sale
+                            <br />
+                            (PTC)
+                          </th>
+                        </>
+                      )}
+                      <th scope="col" className="mb-money">
+                        MRP
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((item, i) => (
+                      <StockRow key={i} item={item} hospital={hospital} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="mb-empty">
+                {p.medicines.length ? (
+                  <>
+                    No medicines matched your search. <button onClick={clear}>Clear filters</button>
+                  </>
+                ) : (
+                  'No medicines have been listed yet.'
+                )}
+              </div>
+            )}
+
+            <div className="mb-directory-foot">
+              <InfiniteScrollSentinel stock={stock} tone="light" />
+              <p className="mb-fine">
+                Availability may change. Contact the pharmacy to confirm current stock. A dash means the value was not provided.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Clean Horizontal Health Tips Strip */}
+      <section className="mb-wrap mb-tips-band" aria-label="Health tips">
+        <div className="mb-tips-strip">
+          <img src="/images/health-tip-water.jpg" alt="Hydration health tip" />
+          <div className="mb-tips-content">
+            <span className="mb-tips-label">
+              <Leaf size={13} aria-hidden="true" /> Health Tips
+            </span>
+            <strong>{currentTip.title}</strong>
+            <p>{currentTip.body}</p>
+          </div>
+          <div className="mb-tips-nav">
             <div className="mb-tip-dots">
               {healthTips.slice(0, 4).map((_, idx) => (
                 <button
@@ -488,90 +572,16 @@ export function Directory({ data }: TemplateProps) {
                 />
               ))}
             </div>
+            <button
+              type="button"
+              className="mb-tip-next"
+              onClick={() => setActiveTipIdx((i) => (i + 1) % healthTips.length)}
+            >
+              Next tip <ArrowRight size={14} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>
-
-      {/* Complete Medicine Directory */}
-      {w.showMedicines && (
-        <section id="medicines" className="mb-wrap mb-directory" aria-labelledby="mb-directory-title">
-          <div className="mb-directory-head">
-            <div>
-              <h2 id="mb-directory-title" ref={results} tabIndex={-1}>
-                Medicine directory
-              </h2>
-              <p role="status">
-                {query || statusFilter !== 'ALL'
-                  ? stock.totalMatching + ' of ' + stock.totalListed + ' medicines'
-                  : stock.totalListed + ' medicines in published inventory.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Filter medicines by availability"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="ALL">All Availability</option>
-                {AVAILABILITY_STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {availabilityLabel(s)}
-                  </option>
-                ))}
-              </select>
-              <DownloadStockPdfButton stock={stock} tone="light" compact />
-            </div>
-          </div>
-          {filtered.length ? (
-            <table className={hospital ? 'mb-hospital' : 'mb-retail'} aria-labelledby="mb-directory-title">
-              <thead>
-                <tr>
-                  <th scope="col">Medicine / Generic</th>
-                  <th scope="col">Pack</th>
-                  <th scope="col">Stock</th>
-                  {hospital && (
-                    <>
-                      <th scope="col">Manufacturer</th>
-                      <th scope="col" className="mb-money">
-                        Purchase
-                        <br />
-                        (PTR)
-                      </th>
-                      <th scope="col" className="mb-money">
-                        Sale
-                        <br />
-                        (PTC)
-                      </th>
-                    </>
-                  )}
-                  <th scope="col" className="mb-money">
-                    MRP
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((item, i) => (
-                  <StockRow key={i} item={item} hospital={hospital} />
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <div className="mb-empty">
-              {p.medicines.length ? (
-                <>
-                  No medicines matched your search. <button onClick={clear}>Clear filters</button>
-                </>
-              ) : (
-                'No medicines have been listed yet.'
-              )}
-            </div>
-          )}
-          <InfiniteScrollSentinel stock={stock} tone="light" />
-          <p className="mb-fine">
-            Availability may change. Contact the pharmacy to confirm current stock. A dash means the value was not provided.
-          </p>
-        </section>
-      )}
     </>
   );
 }
