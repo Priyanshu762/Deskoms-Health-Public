@@ -64,6 +64,37 @@ export function PharmacistAvatar({
   );
 }
 
+const ENTITY_TYPE_LABELS: Record<string, string> = {
+  PROPRIETORSHIP: 'Proprietorship',
+  PARTNERSHIP: 'Partnership Firm',
+  LLP: 'LLP',
+  PRIVATE_LIMITED: 'Private Limited',
+  OTHER: 'Other',
+};
+
+export function getRegistrationItems(
+  registrations?: PublicPharmacySiteData['pharmacy']['registrations'],
+): Array<{ label: string; value: string }> {
+  if (!registrations) return [];
+  return [
+    registrations.legalBusinessName
+      ? { label: 'Registered Entity', value: registrations.legalBusinessName }
+      : null,
+    registrations.businessEntityType
+      ? {
+          label: 'Entity Type',
+          value: ENTITY_TYPE_LABELS[registrations.businessEntityType] ?? registrations.businessEntityType,
+        }
+      : null,
+    registrations.gstNumber ? { label: 'GSTIN', value: registrations.gstNumber } : null,
+    registrations.fssaiNumber ? { label: 'FSSAI Reg.', value: registrations.fssaiNumber } : null,
+    registrations.shopEstablishmentNumber
+      ? { label: 'Shop / Trade Reg.', value: registrations.shopEstablishmentNumber }
+      : null,
+    registrations.udyamNumber ? { label: 'Udyam / MSME Reg.', value: registrations.udyamNumber } : null,
+  ].filter((x): x is { label: string; value: string } => Boolean(x));
+}
+
 export function StoreRegistrationsBlock({
   registrations,
   dark = false,
@@ -71,16 +102,7 @@ export function StoreRegistrationsBlock({
   registrations?: PublicPharmacySiteData['pharmacy']['registrations'];
   dark?: boolean;
 }) {
-  if (!registrations) return null;
-  const items = [
-    registrations.legalBusinessName ? { label: 'Registered Entity', value: registrations.legalBusinessName } : null,
-    registrations.gstNumber ? { label: 'GSTIN', value: registrations.gstNumber } : null,
-    registrations.fssaiNumber ? { label: 'FSSAI Reg.', value: registrations.fssaiNumber } : null,
-    registrations.shopEstablishmentNumber
-      ? { label: 'Shop / Trade Reg.', value: registrations.shopEstablishmentNumber }
-      : null,
-  ].filter((x): x is { label: string; value: string } => Boolean(x));
-
+  const items = getRegistrationItems(registrations);
   if (items.length === 0) return null;
 
   return (
@@ -133,8 +155,36 @@ export function formatMedicineMrp(mrp?: number): string {
   return `₹${mrp.toFixed(2)}`;
 }
 
+export function formatIstDate(iso?: string, fallback = 'Not provided'): string {
+  if (!iso || !Number.isFinite(Date.parse(iso))) return fallback;
+  return new Date(iso).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatTimingRange(timing: {
+  isOpen: boolean;
+  openTime?: string;
+  closeTime?: string;
+}): string {
+  if (!timing.isOpen) return 'Closed';
+  if (!timing.openTime || !timing.closeTime) return 'Hours not provided';
+  return `${timing.openTime} – ${timing.closeTime}`;
+}
+
+export function licenceVerificationLabel(status?: string): string {
+  if (status === 'VERIFIED') return 'Verified';
+  if (status === 'REJECTED') return 'Rejected';
+  return 'Pending review';
+}
+
 export function formatWhatsAppUrl(whatsapp: string, pharmacyName: string): string {
-  const digits = whatsapp.replace(/[^0-9]/g, '');
+  const rawDigits = whatsapp.replace(/[^0-9]/g, '');
+  if (!rawDigits) return '';
+  const digits = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
   const text = encodeURIComponent(`Hello ${pharmacyName}, I would like to enquire about a medicine.`);
   return `https://wa.me/${digits}?text=${text}`;
 }
@@ -144,7 +194,8 @@ export function formatTelUrl(phone: string): string {
 }
 
 export function formatFullAddress(address: PublicPharmacySiteData['pharmacy']['address']): string {
-  return [address.street, address.landmark, address.city, `${address.state} - ${address.pincode}`]
+  const statePin = [address.state?.trim(), address.pincode?.trim()].filter(Boolean).join(' - ');
+  return [address.street?.trim(), address.landmark?.trim(), address.city?.trim(), statePin]
     .filter(Boolean)
     .join(', ');
 }
@@ -214,25 +265,33 @@ export function ContactButtons({
   pharmacyName: string;
   primaryColor: string;
 }) {
+  const hasPhone = Boolean(phone?.trim());
+  const waUrl = formatWhatsAppUrl(whatsapp || '', pharmacyName);
+  if (!hasPhone && !waUrl) return null;
+
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <a
-        href={formatTelUrl(phone)}
-        style={{ backgroundColor: primaryColor }}
-        className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-opacity hover:opacity-90"
-      >
-        <Phone className="h-4 w-4" />
-        Call {phone}
-      </a>
-      <a
-        href={formatWhatsAppUrl(whatsapp, pharmacyName)}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700"
-      >
-        <MessageCircle className="h-4 w-4" />
-        WhatsApp Store
-      </a>
+      {hasPhone ? (
+        <a
+          href={formatTelUrl(phone)}
+          style={{ backgroundColor: primaryColor }}
+          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-opacity hover:opacity-90"
+        >
+          <Phone className="h-4 w-4" />
+          Call {phone}
+        </a>
+      ) : null}
+      {waUrl ? (
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700"
+        >
+          <MessageCircle className="h-4 w-4" />
+          WhatsApp Store
+        </a>
+      ) : null}
     </div>
   );
 }

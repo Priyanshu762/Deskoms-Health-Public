@@ -44,7 +44,11 @@ export function displayData(data: TemplateProps['data']): TemplateProps['data'] 
   const email = p.contact.email?.trim();
   const review = p.stockConfirmation;
   const invalidDate = review?.lastConfirmedAt && !Number.isFinite(Date.parse(review.lastConfirmedAt));
-  const defaults = ['Trusted pharmacy in ', 'Trusted pharmacy serving '].map(text => (text + p.address.city).trim());
+  const defaults = [
+    'Trusted pharmacy in ',
+    'Trusted pharmacy serving ',
+    'Trusted neighbourhood medical store in ',
+  ].map(text => (text + p.address.city).trim());
   const whatsapp = publicPhone(p.contact.whatsapp)?.replace(/[^0-9]/g, '');
   return {
     ...data,

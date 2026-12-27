@@ -2,6 +2,7 @@ import {
   ContactButtons,
   formatFullAddress,
   formatStoreTypeLabel,
+  formatTimingRange,
   MedicineSearchControls,
   MedicineStockTable,
   PharmacistAvatar,
@@ -40,7 +41,7 @@ export function AyurvedaWellnessTemplate({ data }: TemplateProps) {
             <div>
               <h1 className="font-serif text-xl font-bold text-amber-950">{pharmacy.name}</h1>
               <p className="text-xs text-amber-900/70">
-                {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType)}
+                {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
               </p>
             </div>
           </div>
@@ -140,7 +141,7 @@ export function AyurvedaWellnessTemplate({ data }: TemplateProps) {
               {pharmacy.timings.map((t) => (
                 <div key={t.day} className="flex justify-between">
                   <span>{t.day}</span>
-                  <span>{t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}</span>
+                  <span>{formatTimingRange(t)}</span>
                 </div>
               ))}
             </div>

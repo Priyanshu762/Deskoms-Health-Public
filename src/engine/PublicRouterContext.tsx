@@ -54,11 +54,13 @@ export function PublicRouterProvider({
   initialPage,
   upPharmacy = false,
   respectReducedMotion = false,
+  siteTitle,
   children,
 }: {
   initialPage?: PublicPage;
   upPharmacy?: boolean;
   respectReducedMotion?: boolean;
+  siteTitle?: string;
   children: React.ReactNode;
 }) {
   const isPreviewMode = React.useMemo(() => {
@@ -86,6 +88,16 @@ export function PublicRouterProvider({
       window.removeEventListener('hashchange', syncFromLocation);
     };
   }, []);
+
+  React.useEffect(() => {
+    if (typeof document === 'undefined' || !siteTitle) return;
+    const pageMeta = PUBLIC_PAGE_META.find((p) => p.page === currentPage);
+    const label =
+      currentPage === 'compliance' && !upPharmacy
+        ? 'Pharmacy Disclosures'
+        : pageMeta?.label;
+    document.title = currentPage === 'home' || !label ? siteTitle : `${label} — ${siteTitle}`;
+  }, [currentPage, siteTitle, upPharmacy]);
 
   const navigatePage = React.useCallback(
     (page: PublicPage, sectionId?: string) => {

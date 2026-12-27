@@ -26,11 +26,14 @@ import {
   availabilityBadgeClass,
   availabilityLabel,
   formatFullAddress,
+  formatIstDate,
   formatStoreTypeLabel,
   formatTelUrl,
+  formatTimingRange,
   formatWhatsAppUrl,
   MedicineSearchControls,
   MedicineStockTable,
+  PharmacistAvatar,
   StoreRegistrationsBlock,
   useMedicineSearch,
 } from '../../../components/shared.js';
@@ -90,24 +93,18 @@ function summarizeTimings(timings: TemplateProps['data']['pharmacy']['timings'])
   hoursLine: string;
   daysLine: string;
 } {
-  const openDays = timings.filter((t) => t.isOpen);
+  const openDays = timings.filter((t) => t.isOpen && t.openTime && t.closeTime);
   if (openDays.length === 0) {
-    return { hoursLine: 'Call for store hours', daysLine: 'Schedule not listed' };
+    return {
+      hoursLine: timings.some((t) => t.isOpen) ? 'Hours not provided' : 'Closed on listed days',
+      daysLine: 'Check weekly schedule',
+    };
   }
   const first = openDays[0];
   return {
     hoursLine: `${format12HourTime(first.openTime)} – ${format12HourTime(first.closeTime)}`,
     daysLine: openDays.length === 7 ? '(7 Days a Week)' : `(${openDays.length} Days a Week)`,
   };
-}
-
-function formatExpiryDate(iso?: string): string {
-  if (!iso) return 'Active / Verified';
-  return new Date(iso).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
 }
 
 export function ClassicProfessionalTemplate({ data }: TemplateProps) {
@@ -252,7 +249,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
             <div className="max-w-xl space-y-4">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/25 px-3.5 py-1 text-xs font-medium text-blue-50 backdrop-blur-xs">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-                {primaryLicence?.issuingAuthority || 'Licensed Information Portal'}
+                {primaryLicence?.issuingAuthority || formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
               </span>
 
               <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white leading-[1.12]">
@@ -260,7 +257,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
               </h2>
 
               <p className="text-base sm:text-lg text-blue-100 font-medium">
-                {pharmacy.tagline || website.heroSubtitle}
+                {website.heroSubtitle || pharmacy.tagline}
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 text-xs font-medium text-blue-50 max-w-lg">
@@ -294,7 +291,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                   </button>
                 ) : null}
 
-                {website.showHomeDelivery ? (
+                {website.showHomeDelivery && pharmacy.homeDeliveryAvailable ? (
                   <a
                     href={formatWhatsAppUrl(pharmacy.contact.whatsapp, pharmacy.name)}
                     target="_blank"
@@ -413,7 +410,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                 <ShieldCheck className="h-5 w-5 text-[#16A34A] shrink-0" />
                 <div className="text-xs leading-snug min-w-0">
                   <p className="font-bold text-slate-900 truncate">
-                    {primaryLicence ? 'Compliant Store' : 'Verified Store'}
+                    {primaryLicence ? 'Licence Listed' : 'Licence Not Provided'}
                   </p>
                   <p className="text-[11px] text-slate-600 truncate">
                     {primaryLicence?.issuingAuthority ||
@@ -447,18 +444,16 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                         {primaryLicence.licenceNumber}
                       </span>
                     </div>
-                    {primaryLicence.licenceHolderName ? (
-                      <div className="flex justify-between gap-2">
-                        <span className="text-slate-500">Holder</span>
-                        <span className="font-bold text-slate-900 text-right">
-                          {primaryLicence.licenceHolderName}
-                        </span>
-                      </div>
-                    ) : null}
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Holder</span>
+                      <span className="font-bold text-slate-900 text-right">
+                        {primaryLicence.licenceHolderName || 'Not provided'}
+                      </span>
+                    </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-500">Valid Upto</span>
                       <span className="font-bold text-slate-900 text-right">
-                        {formatExpiryDate(primaryLicence.expiryDate)}
+                        {formatIstDate(primaryLicence.expiryDate)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -478,7 +473,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                   </div>
                 ) : (
                   <div className="rounded-xl bg-white border border-slate-200/70 p-4 text-xs text-slate-500">
-                    Licence verification record on file.
+                    Licence details not provided.
                   </div>
                 )}
               </div>
@@ -509,9 +504,9 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
 
                 {primaryPharmacist ? (
                   <div className="flex items-center gap-4 pt-1">
-                    <img
-                      src={primaryPharmacist.photoUrl || '/images/pharmacist-default.jpg'}
-                      alt={primaryPharmacist.fullName}
+                    <PharmacistAvatar
+                      photoUrl={primaryPharmacist.photoUrl}
+                      fullName={primaryPharmacist.fullName}
                       className="h-24 w-24 rounded-xl object-cover border-2 border-white shadow-sm shrink-0 bg-white"
                     />
                     <div className="min-w-0 space-y-1.5">
@@ -637,7 +632,9 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
             <h3 className="text-[17px] font-extrabold text-slate-900">Our Services</h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5 gap-2.5">
               {[
-                { label: 'Home Delivery', icon: <Bike className="h-5 w-5 text-[#16A34A]" />, bg: 'bg-emerald-50' },
+                ...(website.showHomeDelivery && pharmacy.homeDeliveryAvailable
+                  ? [{ label: 'Home Delivery', icon: <Bike className="h-5 w-5 text-[#16A34A]" />, bg: 'bg-emerald-50' }]
+                  : []),
                 { label: 'Prescription Support', icon: <ClipboardCheck className="h-5 w-5 text-[#1D4ED8]" />, bg: 'bg-blue-50' },
                 { label: 'Generic Medicines', icon: <Pill className="h-5 w-5 text-[#D97706]" />, bg: 'bg-amber-50' },
                 { label: 'Health & Wellness', icon: <HeartPulse className="h-5 w-5 text-[#E11D48]" />, bg: 'bg-rose-50' },
@@ -771,7 +768,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
             <p className="text-sm text-slate-700 leading-relaxed">
               {website.aboutText ||
                 pharmacy.description ||
-                `${pharmacy.name} is a ${formatStoreTypeLabel(pharmacy.storeType).toLowerCase()} serving ${pharmacy.address.city}, ${pharmacy.address.state} with genuine prescription medicines and registered pharmacist supervision.`}
+                `${pharmacy.name} is a ${formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients).toLowerCase()} serving ${[pharmacy.address.city, pharmacy.address.state].filter(Boolean).join(', ')}.`}
             </p>
             <StoreRegistrationsBlock registrations={pharmacy.registrations} />
           </div>
@@ -785,7 +782,9 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                 <div key={t.day} className="py-2 flex items-center justify-between">
                   <span className="font-semibold text-slate-800">{t.day}</span>
                   <span className={t.isOpen ? 'text-slate-600' : 'text-red-600 font-medium'}>
-                    {t.isOpen ? `${format12HourTime(t.openTime)} – ${format12HourTime(t.closeTime)}` : 'Closed'}
+                    {t.isOpen && t.openTime && t.closeTime
+                      ? `${format12HourTime(t.openTime)} – ${format12HourTime(t.closeTime)}`
+                      : formatTimingRange(t)}
                   </span>
                 </div>
               ))}
@@ -848,11 +847,11 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                 <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-1">
                   <p className="font-bold text-slate-900">{lic.licenceNumber}</p>
                   <p className="text-slate-600">{lic.licenceType}</p>
-                  {lic.licenceHolderName ? (
-                    <p className="text-slate-600">Licence Holder: {lic.licenceHolderName}</p>
-                  ) : null}
+                  <p className="text-slate-600">
+                    Licence Holder: {lic.licenceHolderName || 'Not provided'}
+                  </p>
                   <p className="text-slate-500">Issued By: {lic.issuingAuthority}</p>
-                  <p className="text-slate-500">Valid Upto: {formatExpiryDate(lic.expiryDate)}</p>
+                  <p className="text-slate-500">Valid Upto: {formatIstDate(lic.expiryDate)}</p>
                 </div>
               ))}
               <StoreRegistrationsBlock registrations={pharmacy.registrations} />

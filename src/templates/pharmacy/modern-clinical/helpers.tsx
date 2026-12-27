@@ -104,9 +104,11 @@ export function sanitizeSiteForTemplate03(
   const review = p.stockConfirmation;
   const invalidConfirmationDate =
     review?.lastConfirmedAt && !Number.isFinite(Date.parse(review.lastConfirmedAt));
-  const genericDefaults = ['Trusted pharmacy in ', 'Trusted pharmacy serving '].map((prefix) =>
-    `${prefix}${p.address.city}`.trim(),
-  );
+  const genericDefaults = [
+    'Trusted pharmacy in ',
+    'Trusted pharmacy serving ',
+    'Trusted neighbourhood medical store in ',
+  ].map((prefix) => `${prefix}${p.address.city}`.trim());
 
   return {
     ...data,

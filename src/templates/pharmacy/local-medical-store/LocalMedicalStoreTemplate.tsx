@@ -2,6 +2,7 @@ import {
   formatFullAddress,
   formatStoreTypeLabel,
   formatTelUrl,
+  formatTimingRange,
   formatWhatsAppUrl,
   MedicineSearchControls,
   MedicineStockTable,
@@ -74,7 +75,7 @@ export function LocalMedicalStoreTemplate({ data }: TemplateProps) {
         <section className="rounded-xl bg-white border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-100 text-emerald-900 px-2.5 py-1 text-xs font-bold">
-              ● {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType)}
+              ● {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
             </span>
             {website.showHomeDelivery && pharmacy.homeDeliveryAvailable ? (
               <span className="text-xs font-semibold text-red-700 bg-red-50 px-2.5 py-1 rounded-md">
@@ -111,12 +112,6 @@ export function LocalMedicalStoreTemplate({ data }: TemplateProps) {
               </h3>
             </div>
             <div className="p-4 space-y-3">
-              <MedicineSearchControls
-                query={query}
-                setQuery={setQuery}
-                statusFilter={statusFilter}
-                setStatusFilter={setStatusFilter}
-              />
               <MedicineStockTable
                 medicines={filtered}
                 phone={pharmacy.contact.phone}
@@ -137,7 +132,7 @@ export function LocalMedicalStoreTemplate({ data }: TemplateProps) {
               {pharmacy.timings.map((t) => (
                 <div key={t.day} className="flex justify-between py-1 border-b border-slate-100 last:border-0">
                   <span className="font-medium">{t.day}</span>
-                  <span>{t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}</span>
+                  <span>{formatTimingRange(t)}</span>
                 </div>
               ))}
             </div>

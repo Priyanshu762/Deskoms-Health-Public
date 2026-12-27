@@ -13,6 +13,7 @@ import type { PublicPharmacySiteData } from '../shared/types.js';
 import {
   formatFullAddress,
   formatTelUrl,
+  formatTimingRange,
   formatWhatsAppUrl,
   StoreQrBlock,
 } from '../components/shared.js';
@@ -70,6 +71,10 @@ export function ContactUsPage({
     e.preventDefault();
     setSubmitError(null);
     setFieldErrors({});
+    if (isPreviewMode) {
+      setSubmitError('Inquiry submission is disabled in Preview Mode.');
+      return;
+    }
 
     const parsed = createContactInquirySchema.safeParse({
       visitorName,
@@ -197,10 +202,7 @@ export function ContactUsPage({
                   className="flex justify-between py-1 border-b border-slate-200/60 last:border-0"
                 >
                   <span className="font-medium">{t.day}</span>
-                  <span className={mutedText}>
-                    {minimalBlue && t.isOpen && (!t.openTime || !t.closeTime)
-                      ? 'Hours not provided' : t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}
-                  </span>
+                  <span className={mutedText}>{formatTimingRange(t)}</span>
                 </div>
               ))}
             </div>
@@ -352,12 +354,12 @@ export function ContactUsPage({
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || isPreviewMode}
                   style={{ backgroundColor: website.primaryColor }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
-                  {submitting ? 'Sending Inquiry...' : 'Submit Inquiry'}
+                  {isPreviewMode ? 'Disabled in Preview Mode' : submitting ? 'Sending Inquiry...' : 'Submit Inquiry'}
                 </button>
               </form>
             )}

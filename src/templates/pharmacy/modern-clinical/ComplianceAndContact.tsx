@@ -4,6 +4,7 @@ import {
   formatFullAddress,
   formatTelUrl,
   formatWhatsAppUrl,
+  getRegistrationItems,
 } from '../../../components/shared.js';
 import { PublicFooterPageLinks } from '../../../components/PublicPageChrome.js';
 import { usePublicPage } from '../../../engine/PublicRouterContext.js';
@@ -42,15 +43,7 @@ export function PharmacyInfoSection({ data }: TemplateProps) {
     ),
   ];
 
-  const regs = p.registrations;
-  const registrationRows = [
-    regs?.legalBusinessName ? { label: 'Registered Entity', value: regs.legalBusinessName } : null,
-    regs?.gstNumber ? { label: 'GSTIN', value: regs.gstNumber } : null,
-    regs?.fssaiNumber ? { label: 'FSSAI Reg.', value: regs.fssaiNumber } : null,
-    regs?.shopEstablishmentNumber
-      ? { label: 'Shop / Trade Reg.', value: regs.shopEstablishmentNumber }
-      : null,
-  ].filter((x): x is { label: string; value: string } => Boolean(x));
+  const registrationRows = getRegistrationItems(p.registrations);
 
   return (
     <section
@@ -488,7 +481,7 @@ export function FooterSection({ data }: TemplateProps) {
 
         <div className="mc-footer-bottom">
           <span>
-            {p.name || 'Pharmacy'} · Powered by deskoms.com
+            {p.name || 'Pharmacy'} · Powered by DeskOMS Healthcare
           </span>
           <PublicFooterPageLinks dark />
         </div>

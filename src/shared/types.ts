@@ -2,6 +2,7 @@ import type { BusinessType, ClinicalProfile, ServiceRate, Requirement } from './
 import type {
   AvailabilityStatus,
   BuildStatus,
+  BusinessEntityType,
   DayOfWeek,
   DocumentCategory,
   InvoiceStatus,
@@ -352,7 +353,9 @@ export interface PublicPharmacySiteData {
       gstNumber?: string;
       fssaiNumber?: string;
       shopEstablishmentNumber?: string;
+      udyamNumber?: string;
       legalBusinessName?: string;
+      businessEntityType?: BusinessEntityType;
     };
     timings: StoreTiming[];
     homeDeliveryAvailable: boolean;
@@ -412,5 +415,10 @@ export interface PublicPharmacySiteData {
     status: WebsiteStatus;
     publicUrl: string;
   };
+  missingDisclosures?: Array<{
+    id: string;
+    title: string;
+    explanation: string;
+  }>;
   generatedAt: string;
 }

@@ -3,6 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { TEMPLATE_IDS } from './shared/config.js';
 import { makeSampleSite } from '../tests/site-fixture.js';
 import { TemplateRenderer } from './engine/TemplateRenderer.js';
+import {
+  formatFullAddress,
+  formatTimingRange,
+  formatWhatsAppUrl,
+  getRegistrationItems,
+  licenceVerificationLabel,
+} from './components/shared.js';
 
 describe('Public Website Engine — 10 Templates', () => {
   it.each(TEMPLATE_IDS)(
@@ -148,4 +155,47 @@ it.each(TEMPLATE_IDS)('shows all five inpatient disclosures on %s, including lat
     expect(legacy).not.toMatch(/245\.65|₹0\.00/);
     data.pharmacy.medicines[5] = last;
   }
+});
+
+it('shows a non-blocking missing-data banner while still rendering the website', () => {
+  const data = makeSampleSite('dark-modern', 'RETAIL');
+  data.missingDisclosures = [
+    {
+      id: 'licence',
+      title: 'Drug licence',
+      explanation: 'Include each licence number and holder name.',
+    },
+    {
+      id: 'pharmacist',
+      title: 'Registered pharmacist',
+      explanation: 'Show each active pharmacist’s name, registration number and photograph.',
+    },
+  ];
+  const html = renderToStaticMarkup(<TemplateRenderer data={data} />);
+  expect(html).toContain('Some store details are missing:');
+  expect(html).toContain('Drug licence');
+  expect(html).toContain('Registered pharmacist');
+  expect(html).toContain(data.pharmacy.name);
+});
+
+it('formats registrations, phone, address, timings, and licence verification consistently', () => {
+  expect(
+    getRegistrationItems({
+      legalBusinessName: 'Sharma Enterprises',
+      businessEntityType: 'LLP',
+      udyamNumber: 'UDYAM-UP-75-0012345',
+    }),
+  ).toEqual([
+    { label: 'Registered Entity', value: 'Sharma Enterprises' },
+    { label: 'Entity Type', value: 'LLP' },
+    { label: 'Udyam / MSME Reg.', value: 'UDYAM-UP-75-0012345' },
+  ]);
+  expect(formatWhatsAppUrl('9301234567', 'Sharma Medical')).toContain('https://wa.me/919301234567?');
+  expect(formatWhatsAppUrl('+91 9301234567', 'Sharma Medical')).toContain('https://wa.me/919301234567?');
+  expect(formatFullAddress({ street: 'Main Rd', city: 'Varanasi', state: '', pincode: '' })).toBe('Main Rd, Varanasi');
+  expect(formatTimingRange({ isOpen: true, openTime: '', closeTime: '' })).toBe('Hours not provided');
+  expect(formatTimingRange({ isOpen: false, openTime: '09:00', closeTime: '21:00' })).toBe('Closed');
+  expect(licenceVerificationLabel('VERIFIED')).toBe('Verified');
+  expect(licenceVerificationLabel('REJECTED')).toBe('Rejected');
+  expect(licenceVerificationLabel('PENDING')).toBe('Pending review');
 });

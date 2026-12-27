@@ -2,6 +2,7 @@ import {
   ContactButtons,
   formatFullAddress,
   formatStoreTypeLabel,
+  formatTimingRange,
   MedicineSearchControls,
   MedicineStockTable,
   PharmacistAvatar,
@@ -57,7 +58,7 @@ export function DarkModernTemplate({ data }: TemplateProps) {
               style={{ color: website.primaryColor }}
               className="text-xs font-mono uppercase tracking-widest"
             >
-              // {pharmacy.address.city} • {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType)}
+              // {pharmacy.address.city} • {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
             </span>
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {website.heroTitle}
@@ -144,7 +145,7 @@ export function DarkModernTemplate({ data }: TemplateProps) {
               {pharmacy.timings.map((t) => (
                 <div key={t.day} className="flex justify-between text-slate-300 py-1 border-b border-slate-800 last:border-0">
                   <span>{t.day}</span>
-                  <span>{t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}</span>
+                  <span>{formatTimingRange(t)}</span>
                 </div>
               ))}
             </div>

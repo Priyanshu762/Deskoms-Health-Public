@@ -12,8 +12,10 @@ export function App() {
   const [session, reset] = React.useReducer(value => value + 1, 0);
   React.useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     const clear = () => {
       active = false;
+      controller.abort();
       setData(null);
       setLoading(true);
     };
@@ -30,12 +32,13 @@ export function App() {
       window.addEventListener('message', onMessage);
       window.parent.postMessage({ type: 'DESKOMS_PREVIEW_READY' }, portalOrigin);
     } else {
-      loadPharmacySiteData().then(site => {
+      loadPharmacySiteData(controller.signal).then(site => {
         if (active) { setData(site); setLoading(false); }
       });
     }
     return () => {
       active = false;
+      controller.abort();
       window.removeEventListener('message', onMessage);
       window.removeEventListener('pagehide', clear);
       window.removeEventListener('pageshow', restore);
@@ -43,8 +46,16 @@ export function App() {
   }, [isPreviewMode, session]);
 
   React.useEffect(() => {
-    if (!data || isPreviewMode) return;
-    document.title = [data.pharmacy.name, data.pharmacy.address.city].filter(Boolean).join(' — ');
+    if (isPreviewMode) {
+      if (!data) {
+        document.title = 'Website Preview | DeskOMS Healthcare';
+      }
+      return;
+    }
+    if (!data) {
+      document.title = loading ? 'Loading Pharmacy Website…' : 'Website Not Configured';
+      return;
+    }
     const description = document.createElement('meta');
     description.name = 'description';
     description.content = data.pharmacy.description || data.website.heroSubtitle || data.pharmacy.name;
@@ -61,9 +72,9 @@ export function App() {
     document.head.append(description, canonical);
     return () => {
       description.remove(); canonical.remove(); icon.remove();
-      document.title = 'deskoms.com Healthcare Website';
+      document.title = 'Pharmacy Website';
     };
-  }, [data, isPreviewMode]);
+  }, [data, loading, isPreviewMode]);
 
   if (loading) {
     return (
@@ -119,7 +130,7 @@ export function App() {
           </h1>
           <p className="text-sm text-slate-500">
             {isPreviewMode
-              ? 'Ready to receive live preview data from the deskoms.com Admin Portal.'
+              ? 'Ready to receive live preview data from the DeskOMS Healthcare Admin Portal.'
               : 'This address does not have an available public website.'}
           </p>
           {!isPreviewMode ? (

@@ -2,6 +2,7 @@ import {
   formatFullAddress,
   formatStoreTypeLabel,
   formatTelUrl,
+  formatTimingRange,
   formatWhatsAppUrl,
   MedicineSearchControls,
   MedicineStockTable,
@@ -46,7 +47,7 @@ export function MobileFirstTemplate({ data }: TemplateProps) {
             <div className="min-w-0">
               <h1 className="font-bold text-base truncate">{pharmacy.name}</h1>
               <p className="text-xs text-white/80 truncate">
-                {pharmacy.tagline || `${pharmacy.address.city} • ${formatStoreTypeLabel(pharmacy.storeType)}`}
+                {pharmacy.tagline || `${pharmacy.address.city} • ${formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}`}
               </p>
             </div>
           </div>
@@ -145,7 +146,7 @@ export function MobileFirstTemplate({ data }: TemplateProps) {
               <div key={t.day} className="rounded-lg bg-slate-50 p-2">
                 <span className="font-semibold block">{t.day}</span>
                 <span className="text-slate-500">
-                  {t.isOpen ? `${t.openTime}–${t.closeTime}` : 'Closed'}
+                  {formatTimingRange(t)}
                 </span>
               </div>
             ))}

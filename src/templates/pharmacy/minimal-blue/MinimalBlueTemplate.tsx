@@ -52,7 +52,7 @@ export function MinimalBlueTemplate({ data: original }: TemplateProps) {
       ? <main><Directory data={data} /><Details data={data} /></main>
       : <main><PublicSubpageContent data={data} page={currentPage} tone="light" minimalBlue /></main>}
     <footer className="mb-footer">
-      <div className="mb-wrap"><span>{p.name} · Powered by deskoms.com</span><PublicFooterPageLinks dark /></div>
+      <div className="mb-wrap"><span>{p.name} · Powered by DeskOMS Healthcare</span><PublicFooterPageLinks dark /></div>
     </footer>
   </div>;
 }

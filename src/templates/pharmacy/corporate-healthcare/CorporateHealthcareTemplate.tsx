@@ -2,6 +2,7 @@ import {
   ContactButtons,
   formatFullAddress,
   formatStoreTypeLabel,
+  formatTimingRange,
   MedicineSearchControls,
   MedicineStockTable,
   PharmacistAvatar,
@@ -32,8 +33,8 @@ export function CorporateHealthcareTemplate({ data }: TemplateProps) {
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between gap-2">
           <span>
             {pharmacy.licences[0]
-              ? `${formatStoreTypeLabel(pharmacy.storeType)} (${pharmacy.licences[0].licenceNumber})`
-              : formatStoreTypeLabel(pharmacy.storeType)}
+              ? `${formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)} (${pharmacy.licences[0].licenceNumber})`
+              : formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
           </span>
           <span>
             Contact: {pharmacy.contact.phone} | WhatsApp: {pharmacy.contact.whatsapp}
@@ -163,7 +164,7 @@ export function CorporateHealthcareTemplate({ data }: TemplateProps) {
               <div key={t.day} className="flex justify-between rounded-lg bg-slate-50 px-4 py-2">
                 <span className="font-medium">{t.day}</span>
                 <span className="text-slate-600">
-                  {t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}
+                  {formatTimingRange(t)}
                 </span>
               </div>
             ))}

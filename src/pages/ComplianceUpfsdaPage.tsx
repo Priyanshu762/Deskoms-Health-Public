@@ -13,24 +13,16 @@ import type { PublicPharmacySiteData } from '../shared/types.js';
 import {
   stockConfirmationLabel,
   formatFullAddress,
+  formatIstDate,
   formatStoreTypeLabel,
+  getRegistrationItems,
+  licenceVerificationLabel,
   MedicineSearchControls,
   MedicineStockTable,
   PharmacistAvatar,
   StoreRegistrationsBlock,
   useMedicineSearch,
 } from '../components/shared.js';
-
-function formatComplianceDate(iso?: string, fallback = 'Verified on file'): string {
-  if (!iso) return fallback;
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return fallback;
-  return dt.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-}
 
 export function ComplianceUpfsdaPage({
   data,
@@ -65,12 +57,7 @@ export function ComplianceUpfsdaPage({
   const mutedText = isDark ? 'text-slate-400' : isWarm ? 'text-stone-500' : 'text-slate-500';
   const headingText = isDark ? 'text-white' : isWarm ? 'text-amber-950' : 'text-slate-900';
 
-  const hasOtherCredentials = Boolean(
-    pharmacy.registrations?.legalBusinessName ||
-      pharmacy.registrations?.gstNumber ||
-      pharmacy.registrations?.fssaiNumber ||
-      pharmacy.registrations?.shopEstablishmentNumber,
-  );
+  const hasOtherCredentials = getRegistrationItems(pharmacy.registrations).length > 0;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 space-y-6">
@@ -136,9 +123,7 @@ export function ComplianceUpfsdaPage({
         </div>
 
         {pharmacy.licences.length === 0 ? (
-          <p className={`text-sm ${mutedText}`}>
-            {minimalBlue ? 'Licence details not provided.' : 'Drug licence records are maintained on premises for inspection.'}
-          </p>
+          <p className={`text-sm ${mutedText}`}>Licence details not provided.</p>
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
             {pharmacy.licences.map((lic, idx) => (
@@ -159,33 +144,31 @@ export function ComplianceUpfsdaPage({
                     className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                       lic.verificationStatus === 'VERIFIED'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                        : lic.verificationStatus === 'REJECTED'
+                          ? 'bg-red-50 text-red-700 border-red-200'
+                          : 'bg-amber-50 text-amber-700 border-amber-200'
                     }`}
                   >
                     {(!minimalBlue || lic.verificationStatus === 'VERIFIED') && <BadgeCheck className="h-3 w-3" />}
-                    {lic.verificationStatus === 'VERIFIED' ? 'Verified' : 'Submitted'}
+                    {licenceVerificationLabel(lic.verificationStatus)}
                   </span>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-2 pt-1 border-t border-slate-200/60">
                   <div>
                     <span className={`block text-[11px] ${mutedText}`}>Valid Upto (Expiry)</span>
-                    <span className="font-bold">
-                      {formatComplianceDate(lic.expiryDate, minimalBlue ? 'Not provided' : 'Perpetual / Active')}
-                    </span>
+                    <span className="font-bold">{formatIstDate(lic.expiryDate)}</span>
                   </div>
                   {lic.issueDate ? (
                     <div>
                       <span className={`block text-[11px] ${mutedText}`}>Issue Date</span>
-                      <span className="font-semibold">{formatComplianceDate(lic.issueDate, minimalBlue ? 'Not provided' : undefined)}</span>
+                      <span className="font-semibold">{formatIstDate(lic.issueDate)}</span>
                     </div>
                   ) : null}
-                  {lic.licenceHolderName ? (
-                    <div>
-                      <span className={`block text-[11px] ${mutedText}`}>Licence Holder</span>
-                      <span className="font-semibold">{lic.licenceHolderName}</span>
-                    </div>
-                  ) : null}
+                  <div>
+                    <span className={`block text-[11px] ${mutedText}`}>Licence Holder</span>
+                    <span className="font-semibold">{lic.licenceHolderName || 'Not provided'}</span>
+                  </div>
                   <div>
                     <span className={`block text-[11px] ${mutedText}`}>Issuing Authority</span>
                     <span className="font-semibold">{lic.issuingAuthority}</span>
@@ -210,9 +193,7 @@ export function ComplianceUpfsdaPage({
         </div>
 
         {pharmacy.pharmacists.length === 0 ? (
-          <p className={`text-sm ${mutedText}`}>
-            {minimalBlue ? 'Pharmacist details not provided.' : 'Supervising registered pharmacist details are available at the store counter.'}
-          </p>
+          <p className={`text-sm ${mutedText}`}>Pharmacist details not provided.</p>
         ) : (
           <div className="grid sm:grid-cols-2 gap-4">
             {pharmacy.pharmacists.map((ph, idx) => (
@@ -246,6 +227,9 @@ export function ComplianceUpfsdaPage({
                     <span className="font-bold font-mono">{ph.registrationNumber}</span>
                   </p>
                   <p className={mutedText}>{ph.registrationAuthority}</p>
+                  {!ph.photoUrl ? (
+                    <p className="text-[11px] font-medium text-amber-700">Photo not provided</p>
+                  ) : null}
                 </div>
               </div>
             ))}

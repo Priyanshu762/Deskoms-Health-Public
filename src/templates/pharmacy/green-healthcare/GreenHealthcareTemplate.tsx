@@ -2,6 +2,7 @@ import {
   ContactButtons,
   formatFullAddress,
   formatStoreTypeLabel,
+  formatTimingRange,
   MedicineSearchControls,
   MedicineStockTable,
   PharmacistAvatar,
@@ -54,7 +55,7 @@ export function GreenHealthcareTemplate({ data }: TemplateProps) {
         <section className="rounded-3xl bg-white border border-emerald-100 p-8 sm:p-12 grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8 space-y-5">
             <span className="inline-block rounded-full bg-lime-100 text-lime-900 px-3 py-1 text-xs font-semibold">
-              {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType)}
+              {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold text-emerald-950 tracking-tight">
               {website.heroTitle}
@@ -135,7 +136,7 @@ export function GreenHealthcareTemplate({ data }: TemplateProps) {
                 <div key={t.day} className="flex justify-between">
                   <span className="text-slate-700">{t.day}</span>
                   <span className="text-slate-500">
-                    {t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}
+                    {formatTimingRange(t)}
                   </span>
                 </div>
               ))}

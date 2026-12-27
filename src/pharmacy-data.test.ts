@@ -97,4 +97,58 @@ describe('Host-bound public website', () => {
     expect(resolveApiBase()).toBe('/api/v1');
     vi.unstubAllEnvs();
   });
+
+  it('accepts localhost:port binding in dev mode', () => {
+    const localHost = 'localhost:5175';
+    const site = makeSampleSite('minimal-blue');
+    const siteKey = 'b'.repeat(43);
+    const resolution = {
+      host: localHost,
+      siteKey,
+      templateId: site.website.templateId,
+      slug: site.pharmacy.slug,
+      publicUrl: 'http://' + localHost,
+    };
+    const boundLocal = {
+      ...site,
+      pharmacy: { ...site.pharmacy, id: siteKey },
+      website: { ...site.website, ...resolution },
+      resolution,
+    };
+    expect(validSite(boundLocal, localHost)).toBe(true);
+    expect(validSite(boundLocal, 'localhost:5176')).toBe(false);
+  });
+
+  it('rejects default-port mismatch in publicUrl and forwards AbortSignal', async () => {
+    const localHost = 'localhost:5175';
+    const site = makeSampleSite('minimal-blue');
+    const siteKey = 'c'.repeat(43);
+    const resolution = {
+      host: localHost,
+      siteKey,
+      templateId: site.website.templateId,
+      slug: site.pharmacy.slug,
+      publicUrl: 'http://localhost:80',
+    };
+    const badDefaultPort = {
+      ...site,
+      pharmacy: { ...site.pharmacy, id: siteKey },
+      website: { ...site.website, ...resolution },
+      resolution,
+    };
+    expect(validSite(badDefaultPort, localHost)).toBe(false);
+
+    const controller = new AbortController();
+    const fetchFn = vi.fn(async () => Response.json({ success: true, data: bound() }));
+    await fetchPublicSite({
+      apiBase: '/api/v1',
+      hostname: host,
+      fetchFn,
+      signal: controller.signal,
+    });
+    expect(fetchFn).toHaveBeenCalledWith(
+      '/api/v1/public/site',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
 });

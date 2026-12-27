@@ -1,6 +1,5 @@
 import { stateCode } from '../shared/healthcare.js';
 import { ClinicalProfilePage } from '../pages/ClinicalProfilePage.js';
-import * as React from 'react';
 import type { TemplateId } from '../shared/config.js';
 import type { PublicPharmacySiteData } from '../shared/types.js';
 import { TEMPLATE_REGISTRY } from '../templates/pharmacy/index.js';
@@ -25,18 +24,35 @@ export function TemplateRenderer({
   const ClinicalTemplate = data.pharmacy.businessType === 'CLINIC' ? ClinicTemplate
     : data.pharmacy.businessType === 'DIAGNOSTIC' ? DiagnosticsTemplate : ClinicalProfilePage;
 
-  React.useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.title = `${data.pharmacy.name} — ${data.pharmacy.address.city}`;
-    }
-  }, [data.pharmacy.name, data.pharmacy.address.city]);
+  const siteTitle = [data.pharmacy.name, data.pharmacy.address.city].filter(Boolean).join(' — ');
+  const missingDisclosures = data.missingDisclosures ?? [];
 
   return (
     <PublicRouterProvider
       initialPage={initialPage}
+      siteTitle={siteTitle}
       upPharmacy={stateCode(data.pharmacy.address.state) === 'UP'}
       respectReducedMotion={effectiveTemplateId === 'minimal-blue' && (!data.pharmacy.businessType || data.pharmacy.businessType === 'PHARMACY')}
     >
+      {missingDisclosures.length > 0 ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="border-b border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+        >
+          <div className="max-w-6xl mx-auto flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="font-semibold">Some store details are missing:</span>
+            <span>
+              {missingDisclosures.map((item, idx) => (
+                <span key={item.id}>
+                  {idx > 0 ? ' · ' : ''}
+                  <strong>{item.title}</strong> ({item.explanation})
+                </span>
+              ))}
+            </span>
+          </div>
+        </div>
+      ) : null}
       {data.pharmacy.businessType && data.pharmacy.businessType !== 'PHARMACY'
         ? <ClinicalTemplate data={data} templateId={effectiveTemplateId} />
         : <TemplateComponent data={data} />}

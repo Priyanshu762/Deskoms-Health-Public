@@ -2,6 +2,7 @@ import {
   ContactButtons,
   formatFullAddress,
   formatStoreTypeLabel,
+  formatTimingRange,
   MedicineSearchControls,
   MedicineStockTable,
   PharmacistAvatar,
@@ -58,7 +59,7 @@ export function PremiumPharmacyTemplate({ data }: TemplateProps) {
         >
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs uppercase tracking-[0.2em] text-amber-300 font-semibold">
-              {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType)}
+              {pharmacy.tagline || formatStoreTypeLabel(pharmacy.storeType, pharmacy.servesInPatients)}
             </p>
             <h1 className="font-serif text-3xl sm:text-5xl leading-tight">{website.heroTitle}</h1>
             <p className="text-stone-200 text-base leading-relaxed">{website.heroSubtitle}</p>
@@ -163,7 +164,7 @@ export function PremiumPharmacyTemplate({ data }: TemplateProps) {
               {pharmacy.timings.map((t) => (
                 <div key={t.day} className="flex justify-between">
                   <span>{t.day}</span>
-                  <span>{t.isOpen ? `${t.openTime} – ${t.closeTime}` : 'Closed'}</span>
+                  <span>{formatTimingRange(t)}</span>
                 </div>
               ))}
             </div>

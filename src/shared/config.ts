@@ -12,6 +12,15 @@ export function isHospitalOrInPatient(storeType?: StoreType, servesInPatients?: 
   return storeType === 'HOSPITAL' || Boolean(servesInPatients);
 }
 
+export const BUSINESS_ENTITY_TYPES = [
+  'PROPRIETORSHIP',
+  'PARTNERSHIP',
+  'LLP',
+  'PRIVATE_LIMITED',
+  'OTHER',
+] as const;
+export type BusinessEntityType = (typeof BUSINESS_ENTITY_TYPES)[number];
+
 export const PHARMACY_STATUSES = [
   'PENDING',
   'ACTIVE',
