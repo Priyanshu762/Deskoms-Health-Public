@@ -8,8 +8,12 @@ import {
   PharmacistAvatar,
   StoreQrBlock,
   StoreRegistrationsBlock,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import {
   PublicFooterPageLinks,
   PublicNavLinks,
@@ -20,9 +24,8 @@ import type { TemplateProps } from '../../../types/index.js';
 
 export function DarkModernTemplate({ data }: TemplateProps) {
   const { pharmacy, website } = data;
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(
-    pharmacy.medicines,
-  );
+  const stock = usePublicMedicines(pharmacy.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const { currentPage } = usePublicPage();
 
   return (
@@ -92,6 +95,7 @@ export function DarkModernTemplate({ data }: TemplateProps) {
               statusFilter={statusFilter}
               setStatusFilter={setStatusFilter}
               dark
+              actions={<DownloadStockPdfButton stock={stock} tone="dark" compact />}
             />
             <MedicineStockTable
               medicines={filtered}
@@ -101,6 +105,7 @@ export function DarkModernTemplate({ data }: TemplateProps) {
               stockConfirmation={pharmacy.stockConfirmation}
               tone="dark"
             />
+            <InfiniteScrollSentinel stock={stock} tone="dark" />
           </section>
         ) : null}
 

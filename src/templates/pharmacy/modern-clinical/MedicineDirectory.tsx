@@ -6,8 +6,12 @@ import {
   formatMedicineMrp,
   formatTelUrl,
   stockConfirmationLabel,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import { usePublicPage } from '../../../engine/PublicRouterContext.js';
 import type { TemplateProps } from '../../../types/index.js';
 
@@ -108,9 +112,8 @@ export function MedicineDirectory({ data }: TemplateProps) {
   const visible = Boolean(w.showMedicines || upPharmacy);
 
   const hospital = isHospitalOrInPatient(p.storeType, p.servesInPatients);
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(
-    p.medicines,
-  );
+  const stock = usePublicMedicines(p.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const searchInputRef = useRef<HTMLInputElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -147,8 +150,8 @@ export function MedicineDirectory({ data }: TemplateProps) {
           </div>
           <p role="status" className="mc-count">
             {hasFilters
-              ? `Showing ${filtered.length} of ${p.medicines.length} medicines`
-              : `${p.medicines.length} ${p.medicines.length === 1 ? 'medicine' : 'medicines'} listed`}
+              ? `Showing ${stock.totalMatching} of ${stock.totalListed} medicines`
+              : `${stock.totalListed} ${stock.totalListed === 1 ? 'medicine' : 'medicines'} listed`}
           </p>
         </div>
 
@@ -205,6 +208,7 @@ export function MedicineDirectory({ data }: TemplateProps) {
                   Reset
                 </button>
               )}
+              <DownloadStockPdfButton stock={stock} tone="light" compact />
             </div>
           </div>
 
@@ -285,6 +289,7 @@ export function MedicineDirectory({ data }: TemplateProps) {
             </div>
           )}
 
+          <InfiniteScrollSentinel stock={stock} tone="light" />
           <p className="mc-footnote">
             Availability may change during dispensing hours. Contact the pharmacy to confirm urgent stock. A dash (—) means the value was not provided.
           </p>

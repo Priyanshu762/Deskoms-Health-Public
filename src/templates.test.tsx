@@ -35,6 +35,7 @@ describe('Public Website Engine — 10 Templates', () => {
       expect(html).toContain('DL2608A');
       expect(html).toContain('2028-03');
       expect(html).toContain('33.76');
+      expect(html).toContain('Download Stock PDF');
       expect(html).toContain('+919876501234');
       expect(html).toContain('09ABCDE1234F1Z5');
       expect(html).not.toContain('Sharma Medical Store');

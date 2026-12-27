@@ -11,8 +11,12 @@ import {
   Phone,
   StoreQrBlock,
   StoreRegistrationsBlock,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import {
   PublicFooterPageLinks,
   PublicNavLinks,
@@ -23,9 +27,8 @@ import type { TemplateProps } from '../../../types/index.js';
 
 export function MobileFirstTemplate({ data }: TemplateProps) {
   const { pharmacy, website } = data;
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(
-    pharmacy.medicines,
-  );
+  const stock = usePublicMedicines(pharmacy.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const { currentPage } = usePublicPage();
 
   return (
@@ -104,6 +107,7 @@ export function MobileFirstTemplate({ data }: TemplateProps) {
               setQuery={setQuery}
               statusFilter={statusFilter}
               setStatusFilter={setStatusFilter}
+              actions={<DownloadStockPdfButton stock={stock} tone="light" compact />}
             />
             <MedicineStockTable
               medicines={filtered}
@@ -112,6 +116,7 @@ export function MobileFirstTemplate({ data }: TemplateProps) {
               servesInPatients={pharmacy.servesInPatients}
               stockConfirmation={pharmacy.stockConfirmation}
             />
+            <InfiniteScrollSentinel stock={stock} tone="light" />
           </section>
         ) : null}
 

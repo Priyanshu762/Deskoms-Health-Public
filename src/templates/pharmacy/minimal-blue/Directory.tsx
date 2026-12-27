@@ -26,8 +26,12 @@ import {
   formatTelUrl,
   formatWhatsAppUrl,
   stockConfirmationLabel,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import type { TemplateProps } from '../../../types/index.js';
 
 type Entry = TemplateProps['data']['pharmacy']['medicines'][number];
@@ -127,7 +131,8 @@ function StockRow({ item, hospital }: { item: Entry; hospital: boolean }) {
 export function Directory({ data }: TemplateProps) {
   const { pharmacy: p, website: w } = data;
   const hospital = isHospitalOrInPatient(p.storeType, p.servesInPatients);
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(p.medicines);
+  const stock = usePublicMedicines(p.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const results = useRef<HTMLHeadingElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [activeTipIdx, setActiveTipIdx] = useState(0);
@@ -497,22 +502,25 @@ export function Directory({ data }: TemplateProps) {
               </h2>
               <p role="status">
                 {query || statusFilter !== 'ALL'
-                  ? filtered.length + ' of ' + p.medicines.length + ' medicines'
-                  : 'Browse this pharmacy’s published inventory.'}
+                  ? stock.totalMatching + ' of ' + stock.totalListed + ' medicines'
+                  : stock.totalListed + ' medicines in published inventory.'}
               </p>
             </div>
-            <select
-              aria-label="Filter medicines by availability"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="ALL">All Availability</option>
-              {AVAILABILITY_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {availabilityLabel(s)}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter medicines by availability"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="ALL">All Availability</option>
+                {AVAILABILITY_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {availabilityLabel(s)}
+                  </option>
+                ))}
+              </select>
+              <DownloadStockPdfButton stock={stock} tone="light" compact />
+            </div>
           </div>
           {filtered.length ? (
             <table className={hospital ? 'mb-hospital' : 'mb-retail'} aria-labelledby="mb-directory-title">
@@ -558,6 +566,7 @@ export function Directory({ data }: TemplateProps) {
               )}
             </div>
           )}
+          <InfiniteScrollSentinel stock={stock} tone="light" />
           <p className="mb-fine">
             Availability may change. Contact the pharmacy to confirm current stock. A dash means the value was not provided.
           </p>

@@ -399,6 +399,10 @@ export interface PublicPharmacySiteData {
       mrp?: number;
       lastUpdatedAt: string;
     }>;
+    medicineTotal?: number;
+    medicineCounts?: PublicMedicineCounts;
+    medicinesNextCursor?: string | null;
+    medicinesPaginated?: boolean;
   };
   website: {
     templateId: TemplateId;
@@ -421,4 +425,28 @@ export interface PublicPharmacySiteData {
     explanation: string;
   }>;
   generatedAt: string;
+}
+
+export interface PublicMedicineCounts {
+  IN_STOCK: number;
+  LOW_STOCK: number;
+  OUT_OF_STOCK: number;
+}
+
+export type PublicMedicineItem = PublicPharmacySiteData['pharmacy']['medicines'][number];
+
+export interface PublicMedicinePageDTO {
+  items: PublicMedicineItem[];
+  nextCursor: string | null;
+  hasMore: boolean;
+  totalMatching: number;
+  totalListed: number;
+  countsByStatus: PublicMedicineCounts;
+  resolution: {
+    host: string;
+    siteKey: string;
+    slug: string;
+    templateId: TemplateId;
+    publicUrl: string;
+  };
 }

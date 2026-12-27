@@ -302,12 +302,14 @@ export function MedicineSearchControls({
   statusFilter,
   setStatusFilter,
   dark = false,
+  actions,
 }: {
   query: string;
   setQuery: (q: string) => void;
   statusFilter: string;
   setStatusFilter: (s: string) => void;
   dark?: boolean;
+  actions?: React.ReactNode;
 }) {
   const hasFilters = Boolean(query.trim()) || statusFilter !== 'ALL';
 
@@ -344,7 +346,7 @@ export function MedicineSearchControls({
           </button>
         ) : null}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
@@ -376,6 +378,7 @@ export function MedicineSearchControls({
             Reset
           </button>
         ) : null}
+        {actions}
       </div>
     </div>
   );

@@ -11,8 +11,12 @@ import {
   Phone,
   StoreQrBlock,
   StoreRegistrationsBlock,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import {
   PublicFooterPageLinks,
   PublicNavLinks,
@@ -23,9 +27,8 @@ import type { TemplateProps } from '../../../types/index.js';
 
 export function LocalMedicalStoreTemplate({ data }: TemplateProps) {
   const { pharmacy, website } = data;
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(
-    pharmacy.medicines,
-  );
+  const stock = usePublicMedicines(pharmacy.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const { currentPage } = usePublicPage();
 
   return (
@@ -106,10 +109,11 @@ export function LocalMedicalStoreTemplate({ data }: TemplateProps) {
         {/* High-density Medicine Table */}
         {website.showMedicines ? (
           <section className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
               <h3 className="font-bold text-sm text-slate-900">
-                Store Medicine List ({filtered.length})
+                Store Medicine List ({stock.totalMatching})
               </h3>
+              <DownloadStockPdfButton stock={stock} tone="light" compact />
             </div>
             <div className="p-4 space-y-3">
               <MedicineStockTable
@@ -119,6 +123,7 @@ export function LocalMedicalStoreTemplate({ data }: TemplateProps) {
                 servesInPatients={pharmacy.servesInPatients}
                 stockConfirmation={pharmacy.stockConfirmation}
               />
+              <InfiniteScrollSentinel stock={stock} tone="light" />
             </div>
           </section>
         ) : null}

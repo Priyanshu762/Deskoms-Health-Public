@@ -37,8 +37,12 @@ import {
   PharmacistAvatar,
   stockConfirmationLabel,
   StoreRegistrationsBlock,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import {
   PublicFooterPageLinks,
   PublicSubpageContent,
@@ -95,9 +99,8 @@ function getIstWeekday(): string {
 
 export function PremiumPharmacyTemplate({ data }: TemplateProps) {
   const { pharmacy, website } = data;
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(
-    pharmacy.medicines,
-  );
+  const stock = usePublicMedicines(pharmacy.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const { currentPage, navigatePage, upPharmacy } = usePublicPage();
 
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -765,7 +768,7 @@ export function PremiumPharmacyTemplate({ data }: TemplateProps) {
                         </h2>
                       </div>
                       <span className="text-[11px] font-medium text-amber-900">
-                        {pharmacy.medicines.length} Items
+                        {stock.totalListed} Items
                       </span>
                     </div>
 
@@ -1010,11 +1013,17 @@ export function PremiumPharmacyTemplate({ data }: TemplateProps) {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-stone-100 border border-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
-                        {filtered.length} Medicines
+                        {stock.totalMatching} Medicines
                       </span>
                       <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-medium text-amber-900">
                         {stockReview}
                       </span>
+                      <DownloadStockPdfButton
+                        stock={stock}
+                        tone="warm"
+                        accentColor={accentColor}
+                        compact
+                      />
                     </div>
                   </div>
 
@@ -1033,6 +1042,7 @@ export function PremiumPharmacyTemplate({ data }: TemplateProps) {
                     stockConfirmation={pharmacy.stockConfirmation}
                     tone="warm"
                   />
+                  <InfiniteScrollSentinel stock={stock} tone="warm" />
                 </div>
               </section>
             ) : null}

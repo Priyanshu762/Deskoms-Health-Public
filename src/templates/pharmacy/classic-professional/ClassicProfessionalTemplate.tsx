@@ -35,8 +35,12 @@ import {
   MedicineStockTable,
   PharmacistAvatar,
   StoreRegistrationsBlock,
-  useMedicineSearch,
 } from '../../../components/shared.js';
+import {
+  DownloadStockPdfButton,
+  InfiniteScrollSentinel,
+} from '../../../components/StockControls.js';
+import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import {
   PublicFooterPageLinks,
   PublicNavLinks,
@@ -109,9 +113,8 @@ function summarizeTimings(timings: TemplateProps['data']['pharmacy']['timings'])
 
 export function ClassicProfessionalTemplate({ data }: TemplateProps) {
   const { pharmacy, website } = data;
-  const { query, setQuery, statusFilter, setStatusFilter, filtered } = useMedicineSearch(
-    pharmacy.medicines,
-  );
+  const stock = usePublicMedicines(pharmacy.medicines);
+  const { query, setQuery, statusFilter, setStatusFilter, items: filtered } = stock;
   const { currentPage } = usePublicPage();
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [licenceModalOpen, setLicenceModalOpen] = React.useState(false);
@@ -736,9 +739,12 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                     Search available medicines or filter by stock status before visiting or ordering.
                   </p>
                 </div>
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-[#0E7C42]">
-                  {filtered.length} Medicines
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-[#0E7C42]">
+                    {stock.totalMatching} Medicines
+                  </span>
+                  <DownloadStockPdfButton stock={stock} tone="light" compact />
+                </div>
               </div>
 
               <MedicineSearchControls
@@ -755,6 +761,7 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                 servesInPatients={pharmacy.servesInPatients}
                 stockConfirmation={pharmacy.stockConfirmation}
               />
+              <InfiniteScrollSentinel stock={stock} tone="light" />
             </div>
           </section>
         ) : null}

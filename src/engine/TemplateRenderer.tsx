@@ -6,6 +6,7 @@ import { TEMPLATE_REGISTRY } from '../templates/pharmacy/index.js';
 import { ClinicTemplate } from '../templates/clinic/index.js';
 import { DiagnosticsTemplate } from '../templates/diagnostics/index.js';
 import { PublicRouterProvider, type PublicPage } from './PublicRouterContext.js';
+import { PublicStockProvider } from './PublicStockContext.js';
 
 export { TEMPLATE_REGISTRY };
 
@@ -13,10 +14,12 @@ export function TemplateRenderer({
   data,
   overrideTemplateId,
   initialPage,
+  enableStockPagination = false,
 }: {
   data: PublicPharmacySiteData;
   overrideTemplateId?: TemplateId;
   initialPage?: PublicPage;
+  enableStockPagination?: boolean;
 }) {
   const effectiveTemplateId = overrideTemplateId ?? data.website.templateId;
   const TemplateComponent =
@@ -53,9 +56,11 @@ export function TemplateRenderer({
           </div>
         </div>
       ) : null}
-      {data.pharmacy.businessType && data.pharmacy.businessType !== 'PHARMACY'
-        ? <ClinicalTemplate data={data} templateId={effectiveTemplateId} />
-        : <TemplateComponent data={data} />}
+      <PublicStockProvider data={data} enablePagination={enableStockPagination}>
+        {data.pharmacy.businessType && data.pharmacy.businessType !== 'PHARMACY'
+          ? <ClinicalTemplate data={data} templateId={effectiveTemplateId} />
+          : <TemplateComponent data={data} />}
+      </PublicStockProvider>
     </PublicRouterProvider>
   );
 }

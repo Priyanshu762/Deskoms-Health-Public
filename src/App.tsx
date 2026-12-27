@@ -150,5 +150,5 @@ export function App() {
     );
   }
 
-  return <TemplateRenderer key={data.pharmacy.id} data={data} />;
+  return <TemplateRenderer key={data.pharmacy.id} data={data} enableStockPagination />;
 }

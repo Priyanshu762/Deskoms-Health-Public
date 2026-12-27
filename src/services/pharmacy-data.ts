@@ -1,5 +1,8 @@
 import { TEMPLATE_IDS } from '../shared/config.js';
-import type { PublicPharmacySiteData } from '../shared/types.js';
+import type {
+  PublicMedicinePageDTO,
+  PublicPharmacySiteData,
+} from '../shared/types.js';
 
 export interface PublicFetchOptions {
   apiBase: string;
@@ -237,6 +240,119 @@ export async function loadPharmacySiteData(signal?: AbortSignal) {
   const options = runtime(signal);
   const site = await fetchPublicSite(options);
   return options.hostname === currentHost() ? site : null;
+}
+
+export async function fetchPublicMedicinesPage(params: {
+  site: PublicPharmacySiteData;
+  cursor?: string | null;
+  limit?: number;
+  search?: string;
+  status?: string;
+  signal?: AbortSignal;
+  apiBase?: string;
+  hostname?: string;
+  fetchFn?: typeof fetch;
+}): Promise<PublicMedicinePageDTO> {
+  const apiBase = params.apiBase ?? resolveApiBase();
+  const hostname = params.hostname ?? currentHost();
+  const site = params.site as LiveSite;
+  if (!validSite(site, hostname)) {
+    throw new Error('Website not configured');
+  }
+
+  const qs = new URLSearchParams();
+  if (params.limit) qs.set('limit', String(params.limit));
+  if (params.cursor) qs.set('cursor', params.cursor);
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.status && params.status !== 'ALL') qs.set('status', params.status);
+
+  const query = qs.toString();
+  const path = query ? `medicines?${query}` : 'medicines';
+  const result = await request(
+    {
+      apiBase,
+      hostname,
+      fetchFn: params.fetchFn,
+      signal: params.signal,
+    },
+    path,
+    undefined,
+    site.resolution.siteKey,
+  );
+
+  if (
+    !result ||
+    !Array.isArray(result.items) ||
+    !matches(result.resolution, site.resolution)
+  ) {
+    throw new Error('Unable to load more medicines');
+  }
+  return result as PublicMedicinePageDTO;
+}
+
+function parsePdfFilename(disposition: string | null, fallbackSlug: string): string {
+  if (disposition) {
+    const match = /filename\*?=(?:UTF-8''|")?([^";\r\n]+)"?/i.exec(disposition);
+    if (match?.[1]) {
+      const candidate = decodeURIComponent(match[1]).replace(/[^a-zA-Z0-9._-]/g, '-');
+      if (candidate.toLowerCase().endsWith('.pdf')) return candidate;
+    }
+  }
+  const safeSlug =
+    fallbackSlug.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'pharmacy';
+  return `${safeSlug}-stock.pdf`;
+}
+
+export async function downloadWholeStockPdf(
+  data: PublicPharmacySiteData,
+  options?: { apiBase?: string; hostname?: string; fetchFn?: typeof fetch },
+): Promise<string> {
+  const apiBase = options?.apiBase ?? resolveApiBase();
+  const hostname = options?.hostname ?? currentHost();
+  const site = data as LiveSite;
+  if (!validSite(site, hostname)) {
+    throw new Error('Stock PDF download is available on the live published website.');
+  }
+
+  const res = await (options?.fetchFn ?? fetch)(
+    `${apiBase.replace(/\/$/, '')}/public/medicines/export.pdf`,
+    {
+      method: 'GET',
+      headers: {
+        'x-public-site-key': site.resolution.siteKey,
+      },
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+    },
+  );
+
+  if (!res.ok) {
+    if (res.status === 429) {
+      throw new Error('Too many PDF downloads. Please wait a few minutes and try again.');
+    }
+    throw new Error('Unable to download stock PDF right now. Please try again.');
+  }
+
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('application/pdf')) {
+    throw new Error('Received an invalid PDF response from the server.');
+  }
+
+  const blob = await res.blob();
+  const filename = parsePdfFilename(res.headers.get('content-disposition'), site.pharmacy.slug);
+
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+  return filename;
 }
 
 export async function submitPharmacyContactInquiry(
