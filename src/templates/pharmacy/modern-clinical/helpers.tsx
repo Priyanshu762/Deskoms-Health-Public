@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Building2, UserRound } from 'lucide-react';
+import { safeCloudinaryImage } from '../../../components/shared.js';
 import type { PublicPharmacySiteData } from '../../../shared/types.js';
 
 export const TEMPLATE_03_DEFAULTS = {
@@ -83,16 +84,7 @@ export function safePublicEmail(value?: string): string | undefined {
 }
 
 export function safePublicImage(src?: string): string | undefined {
-  if (!src || /\/(private|documents|authenticated)\//i.test(src)) return undefined;
-  if (/^\/images\/[\w.-]+$/i.test(src)) return src;
-  if (/^\/uploads\/public\/[\w.-]+\.(png|jpe?g|webp)$/i.test(src)) {
-    const api =
-      import.meta.env.VITE_HOSTING_MODE === 'legacy'
-        ? safeWebUrl(import.meta.env.VITE_API_URL)
-        : '';
-    return api ? new URL(src, api).href : src;
-  }
-  return safeWebUrl(src) || undefined;
+  return safeCloudinaryImage(src);
 }
 
 export function formatIstDate(value?: string): string | undefined {

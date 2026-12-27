@@ -1,5 +1,5 @@
 const dev = import.meta.env.DEV;
-export const portalOrigin = import.meta.env.VITE_PORTAL_ORIGIN || (dev ? 'http://localhost:5173' : '');
+export const portalOrigin = import.meta.env.VITE_PORTAL_ORIGIN || (dev ? 'http://localhost:5174' : '');
 const previewOrigin = import.meta.env.VITE_PREVIEW_ORIGIN || (dev ? 'http://localhost:5175' : '');
 
 export function previewMode() {

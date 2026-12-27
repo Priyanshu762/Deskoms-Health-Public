@@ -57,7 +57,7 @@ describe('Host-bound public website', () => {
     const parent = {};
     const location = { origin: 'http://localhost:5175', search: '?preview=1' };
     vi.stubGlobal('window', { location, parent });
-    const event = { origin: 'http://localhost:5173', source: parent,
+    const event = { origin: 'http://localhost:5174', source: parent,
       data: { type: 'DESKOMS_PREVIEW_DATA', payload: bound() } } as MessageEvent;
     expect(authorizedPreview(event)).toBeTruthy();
     expect(authorizedPreview({ ...event, origin: 'https://evil.test' })).toBeFalsy();

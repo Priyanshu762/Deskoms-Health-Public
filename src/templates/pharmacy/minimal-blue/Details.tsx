@@ -1,7 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowUpRight, MapPin, Plus, UserRound } from 'lucide-react';
-import { formatFullAddress, formatTelUrl, formatWhatsAppUrl, StoreRegistrationsBlock } from '../../../components/shared.js';
+import {
+  formatFullAddress,
+  formatTelUrl,
+  formatWhatsAppUrl,
+  safeCloudinaryImage,
+  StoreRegistrationsBlock,
+} from '../../../components/shared.js';
 import type { TemplateProps } from '../../../types/index.js';
 
 type Profile = TemplateProps['data']['pharmacy'];
@@ -29,13 +35,7 @@ function publicPhone(value?: string) {
 }
 
 function publicImage(src?: string) {
-  if (!src || /\/(private|documents|authenticated)\//i.test(src)) return;
-  if (/^\/images\/[\w.-]+$/i.test(src)) return src;
-  if (/^\/uploads\/public\/[\w.-]+\.(png|jpe?g|webp)$/i.test(src)) {
-    const api = import.meta.env.VITE_HOSTING_MODE === 'legacy' ? webUrl(import.meta.env.VITE_API_URL) : undefined;
-    return api ? new URL(src, api).href : src;
-  }
-  return webUrl(src);
+  return safeCloudinaryImage(src);
 }
 
 // Limit generated links and image requests to usable public values, including incomplete previews.

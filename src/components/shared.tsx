@@ -26,6 +26,26 @@ export function stockConfirmationLabel(review?: PublicPharmacySiteData['pharmacy
   return notice + 'Entire list last confirmed ' + time + ' IST';
 }
 
+export function safeCloudinaryImage(src?: string): string | undefined {
+  if (!src || /[<>\s\\]|\/(private|documents|authenticated)\//i.test(src)) return undefined;
+  if (/^\/images\/[\w.-]+\.(png|jpe?g|webp)$/i.test(src)) return src;
+  if (!/^https:\/\/res\.cloudinary\.com\//i.test(src)) return undefined;
+  try {
+    const parsed = new URL(src);
+    if (
+      parsed.protocol === 'https:' &&
+      parsed.hostname.toLowerCase() === 'res.cloudinary.com' &&
+      !parsed.username &&
+      !parsed.password
+    ) {
+      return parsed.href;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 export function PharmacistAvatar({
   photoUrl,
   fullName,
@@ -37,7 +57,7 @@ export function PharmacistAvatar({
 }) {
   return (
     <img
-      src={photoUrl || '/images/pharmacist-default.jpg'}
+      src={safeCloudinaryImage(photoUrl) || '/images/pharmacist-default.jpg'}
       alt={fullName}
       className={className}
     />

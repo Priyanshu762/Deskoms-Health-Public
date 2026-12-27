@@ -184,10 +184,7 @@ export const pharmacistSchema = z.object({
 
 export const updatePharmacistSchema = pharmacistSchema.partial();
 
-// Document review
-export const documentUploadMetaSchema = z.object({
-  category: z.enum(DOCUMENT_CATEGORIES),
-});
+// Document presigned upload review
 
 export const reviewDocumentSchema = z.object({
   status: z.enum([VERIFICATION_STATUSES[1], VERIFICATION_STATUSES[2]]),

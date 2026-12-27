@@ -34,10 +34,10 @@ describe('Minimal Blue pharmacy directory', () => {
     const { pharmacy: p, website: w } = site;
     Object.assign(w, { publicUrl: 'https://fixture.test/location?a=1&b=2',
       heroTitle: 'Health & <local> care', aboutText: 'About this store', healthInfoText: 'Store notice' });
-    p.logoUrl = '/uploads/public/logo.png';
+    p.logoUrl = 'https://res.cloudinary.com/demo-cloud/image/upload/s--logo1234--/f_auto,q_auto/v1/deskoms/logo.png';
     p.address.landmark = 'North gate';
     p.pharmacists.push({ ...p.pharmacists[0], fullName: 'Second staff member', registrationNumber: 'REG-SECOND',
-      photoUrl: '/uploads/public/second.jpg', isPrimary: false });
+      photoUrl: 'https://res.cloudinary.com/demo-cloud/image/upload/s--second12--/f_auto,q_auto/v1/deskoms/second.jpg', isPrimary: false });
     p.licences.push({ ...p.licences[0], licenceNumber: 'SECOND-LICENCE', licenceHolderName: 'Second holder' });
     Object.assign(p, { accountEmail: 'private@example.test', ownerName: 'PRIVATE_OWNER', passwordHash: 'SECRET-1', panNumber: 'PRIVATE_PAN' });
     Object.assign(p.licences[0], { rejectionReason: 'SECRET-2', documentId: 'SECRET-3' });
@@ -52,7 +52,7 @@ describe('Minimal Blue pharmacy directory', () => {
     expect(html).not.toMatch(/PRIVATE_|SECRET-|private@example/);
     expect(html).not.toContain(p.id);
     expect(html).toContain('&lt;local&gt;');
-    expect(root.querySelector('img.mb-logo')?.getAttribute('src')).toContain('/uploads/public/logo.png');
+    expect(root.querySelector('img.mb-logo')?.getAttribute('src')).toContain('res.cloudinary.com/demo-cloud/image/upload/');
     expect(root.querySelectorAll('img.mb-portrait')).toHaveLength(2);
     expect(root.querySelector('a[href^="tel:"]')?.getAttribute('href')).toBe('tel:' + p.contact.phone);
     expect(root.querySelector('a[href^="https://wa.me/"]')?.getAttribute('href')).toContain('919876501234');

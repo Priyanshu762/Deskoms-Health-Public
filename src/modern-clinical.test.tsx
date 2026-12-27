@@ -57,13 +57,13 @@ describe('Template 03 · Modern Clinical (Premium Neighbourhood Pharmacy)', () =
       aboutText: 'About our community dispensary.',
       healthInfoText: 'Consult our pharmacist before doubling missed doses.',
     });
-    p.logoUrl = '/uploads/public/logo.png';
+    p.logoUrl = 'https://res.cloudinary.com/demo-cloud/image/upload/s--logo1234--/f_auto,q_auto/v1/deskoms/logo.png';
     p.address.landmark = 'Opp. Kashi Gate';
     p.pharmacists.push({
       ...p.pharmacists[0],
       fullName: 'Raghavendra Joshi',
       registrationNumber: 'UPPC-99012',
-      photoUrl: '/uploads/public/raghav.jpg',
+      photoUrl: 'https://res.cloudinary.com/demo-cloud/image/upload/s--raghav12--/f_auto,q_auto/v1/deskoms/raghav.jpg',
       isPrimary: false,
     });
     p.licences.push({
@@ -109,7 +109,7 @@ describe('Template 03 · Modern Clinical (Premium Neighbourhood Pharmacy)', () =
     expect(html).not.toMatch(/SECRET_|INTERNAL_NOTE|secret-owner@example/);
     expect(html).not.toContain(p.id);
     expect(html).toContain('&lt;safe&gt;');
-    expect(root.querySelector('img.mc-identity-logo')?.getAttribute('src')).toContain('/uploads/public/logo.png');
+    expect(root.querySelector('img.mc-identity-logo')?.getAttribute('src')).toContain('res.cloudinary.com/demo-cloud/image/upload/');
     expect(root.querySelectorAll('img.mc-portrait')).toHaveLength(2);
     expect(root.querySelector('a[href^="tel:"]')?.getAttribute('href')).toBe('tel:' + p.contact.phone);
     expect(root.querySelector('a[href*="wa.me/919876501234"]')).toBeTruthy();

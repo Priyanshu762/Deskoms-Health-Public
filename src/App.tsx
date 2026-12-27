@@ -54,7 +54,7 @@ export function App() {
     const icon = document.createElement('link');
     icon.rel = 'icon';
     const logo = data.pharmacy.logoUrl;
-    if (logo && /^(https:\/\/|\/uploads\/public\/)/i.test(logo)) {
+    if (logo && /^https:\/\//i.test(logo)) {
       icon.href = logo;
       document.head.append(icon);
     }
