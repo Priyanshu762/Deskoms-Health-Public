@@ -1853,12 +1853,18 @@
   .mc03 .mc-menu-toggle {
     display: none;
   }
+  .mc03 .mc-identity {
+    flex: 0 1 auto;
+  }
   .mc03 .mc-nav,
   .mc03 .mc-nav[data-open='false'] {
+    display: flex;
     order: 0;
     width: auto;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     border-top: 0;
     padding-top: 0;
     gap: 2px;
@@ -1876,6 +1882,7 @@
     padding: 4px 10px;
     border-radius: 0;
     font-size: 13.5px;
+    white-space: nowrap;
     background: transparent;
   }
   .mc03 .mc-nav-link:hover,
