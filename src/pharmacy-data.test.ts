@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPublicSite, submitPharmacyContactInquiry, validSite } from './services/pharmacy-data.js';
+import { fetchPublicSite, loadPharmacySiteData, resolveApiBase, submitPharmacyContactInquiry, validSite } from './services/pharmacy-data.js';
 import { parsePublicPage } from './engine/PublicRouterContext.js';
 import { authorizedPreview } from './engine/preview.js';
 import { makeSampleSite } from '../tests/site-fixture.js';
@@ -12,7 +12,10 @@ function bound() {
     slug: site.pharmacy.slug, publicUrl: 'https://' + host };
   return { ...site, pharmacy: { ...site.pharmacy, id: siteKey }, website: { ...site.website, ...resolution }, resolution };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe('Host-bound public website', () => {
   it('loads the same-origin endpoint without tenant selectors and rejects a cross-host response', async () => {
@@ -39,6 +42,7 @@ describe('Host-bound public website', () => {
   });
 
   it('binds contact submission to the rendered site and refuses stale sessions', async () => {
+    vi.stubEnv('VITE_API_URL', '');
     const site = bound();
     const fetchFn = vi.fn(async () => Response.json({ success: true, data: { id: 'ref', resolution: site.resolution } }));
     vi.stubGlobal('fetch', fetchFn);
@@ -74,4 +78,23 @@ describe('Host-bound public website', () => {
     expect(parsePublicPage('/', '', '#/privacy-policy')).toBe('privacy-policy');
   });
 
+  it('uses VITE_API_URL when configured and falls back to same-origin /api/v1', async () => {
+    vi.stubEnv('VITE_API_URL', 'https://api.deskoms.com/api/v1/');
+    expect(resolveApiBase()).toBe('https://api.deskoms.com/api/v1');
+
+    const site = bound();
+    const fetchFn = vi.fn(async () => Response.json({ success: true, data: site }));
+    vi.stubGlobal('fetch', fetchFn);
+    vi.stubGlobal('window', { location: { hostname: host } });
+
+    expect(await loadPharmacySiteData()).toEqual(site);
+    expect(fetchFn).toHaveBeenCalledWith('https://api.deskoms.com/api/v1/public/site', expect.objectContaining({
+      credentials: 'omit',
+      redirect: 'error',
+    }));
+
+    vi.stubEnv('VITE_API_URL', '');
+    expect(resolveApiBase()).toBe('/api/v1');
+    vi.unstubAllEnvs();
+  });
 });

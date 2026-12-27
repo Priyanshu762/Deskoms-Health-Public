@@ -126,9 +126,14 @@ export async function fetchPublicSite(options: PublicFetchOptions): Promise<Live
   }
 }
 
+export function resolveApiBase(): string {
+  const configured = import.meta.env.VITE_API_URL?.trim();
+  return configured ? configured.replace(/\/+$/, '') : '/api/v1';
+}
+
 function runtime(): PublicFetchOptions {
   return {
-    apiBase: '/api/v1',
+    apiBase: resolveApiBase(),
     hostname: window.location.hostname,
   };
 }

@@ -170,6 +170,21 @@ export function StoreQrBlock({
   pharmacyName: string;
   dark?: boolean;
 }) {
+  if (!url) {
+    return (
+      <div
+        className={`inline-flex items-center gap-4 rounded-xl border p-4 ${
+          dark ? 'border-slate-700 bg-slate-900 text-slate-100' : 'border-slate-200 bg-white text-slate-900'
+        }`}
+      >
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider opacity-75">Store Website QR</p>
+          <p className="mt-1 text-sm font-medium truncate">{pharmacyName}</p>
+          <p className="mt-0.5 text-xs opacity-70">Custom domain pending activation</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className={`inline-flex items-center gap-4 rounded-xl border p-4 ${

@@ -328,7 +328,13 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
                     aria-hidden="true"
                     className="absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-[#16A34A] rounded-br-lg"
                   />
-                  <QRCodeSVG value={website.publicUrl} size={114} level="M" />
+                  {website.publicUrl ? (
+                    <QRCodeSVG value={website.publicUrl} size={114} level="M" />
+                  ) : (
+                    <div className="h-[114px] w-[114px] flex items-center justify-center rounded bg-slate-50 text-[11px] font-medium text-slate-500 px-2">
+                      Domain pending
+                    </div>
+                  )}
                 </div>
                 <p className="text-xs font-bold text-slate-900 leading-tight">
                   Scan &amp; View
