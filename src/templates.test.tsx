@@ -15,6 +15,33 @@ describe('Public Website Engine — 10 Templates', () => {
   it.each(TEMPLATE_IDS)(
     'renders %s with Hospital/In-Patient disclosures and zero hardcoded other-store leaks',
     (templateId) => {
+      if (templateId === 'modern-clinical') {
+        const hospitalSite = makeSampleSite(templateId, 'HOSPITAL');
+        const combined = (['home', 'medicines', 'compliance', 'pharmacists', 'about', 'contact'] as const)
+          .map((page) => renderToStaticMarkup(<TemplateRenderer data={hospitalSite} initialPage={page} />))
+          .join('\n');
+        expect(combined).toContain('Kashi Wellness Pharmacy');
+        expect(combined).toContain('UP-VNS-20B-9001');
+        expect(combined).toContain('Smt. Kavita Tiwari');
+        expect(combined).toContain('Dr. Meera Tiwari');
+        expect(combined).toContain('Stock list unconfirmed');
+        expect(combined).toContain('Dolo 650mg');
+        expect(combined).toContain('650mg');
+        expect(combined).toContain('1x15 Tabs');
+        expect(combined).toContain('15 units');
+        expect(combined).toContain('OTC');
+        expect(combined).toContain('Micro Labs Ltd');
+        expect(combined).toContain('24.10');
+        expect(combined).toContain('30.50');
+        expect(combined).toContain('DL2608A');
+        expect(combined).toContain('2028-03');
+        expect(combined).toContain('33.76');
+        expect(combined).toContain('Download Stock PDF');
+        expect(combined).toContain('+919876501234');
+        expect(combined).toContain('09ABCDE1234F1Z5');
+        expect(combined).not.toContain('Sharma Medical Store');
+        return;
+      }
       const html = renderToStaticMarkup(
         <TemplateRenderer data={makeSampleSite(templateId, 'HOSPITAL')} />,
       );
@@ -134,14 +161,14 @@ it('uses the actual confirmation in India time and warns when the weekly review 
 
 it.each(TEMPLATE_IDS)('shows all five inpatient disclosures on %s, including later inventory rows', templateId => {
   const data = makeSampleSite(templateId, 'RETAIL');
-  const render = (page: 'home' | 'compliance') =>
+  const render = (page: 'home' | 'compliance' | 'medicines') =>
     renderToStaticMarkup(<TemplateRenderer data={data} initialPage={page} />);
   const entry = data.pharmacy.medicines[0];
   data.pharmacy.medicines = Array.from({ length: 5 }, (_, i) => ({ ...entry, serialNumber: i + 1 }));
   const last = { ...entry, name: 'Medicine name', brandName: 'Explicit brand', genericName: 'Disclosed salt',
     manufacturer: 'Disclosed company', ptr: 0, ptc: 245.65, serialNumber: 6 };
   data.pharmacy.medicines.push(last);
-  for (const page of ['home', 'compliance'] as const) {
+  for (const page of (templateId === 'modern-clinical' ? ['medicines'] as const : ['home', 'compliance'] as const)) {
     data.pharmacy.servesInPatients = false;
     expect(render(page)).not.toMatch(/Disclosed company|245\.65|₹0\.00/);
     data.pharmacy.servesInPatients = true;

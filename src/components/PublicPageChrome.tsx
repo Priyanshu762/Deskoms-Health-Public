@@ -95,5 +95,8 @@ export function PublicSubpageContent({
   if (page === 'privacy-policy') {
     return <PrivacyPolicyPage data={data} minimalBlue={strict} tone={tone} />;
   }
-  return <ContactUsPage data={data} minimalBlue={strict} tone={tone} />;
+  if (page === 'contact') {
+    return <ContactUsPage data={data} minimalBlue={strict} tone={tone} />;
+  }
+  return null;
 }

@@ -30,12 +30,17 @@ export function TemplateRenderer({
   const siteTitle = [data.pharmacy.name, data.pharmacy.address.city].filter(Boolean).join(' — ');
   const missingDisclosures = data.missingDisclosures ?? [];
 
+  const isPharmacy = !data.pharmacy.businessType || data.pharmacy.businessType === 'PHARMACY';
   return (
     <PublicRouterProvider
       initialPage={initialPage}
       siteTitle={siteTitle}
       upPharmacy={stateCode(data.pharmacy.address.state) === 'UP'}
-      respectReducedMotion={effectiveTemplateId === 'minimal-blue' && (!data.pharmacy.businessType || data.pharmacy.businessType === 'PHARMACY')}
+      enableExtendedPages={effectiveTemplateId === 'modern-clinical' && isPharmacy}
+      respectReducedMotion={
+        (effectiveTemplateId === 'minimal-blue' || effectiveTemplateId === 'modern-clinical') &&
+        isPharmacy
+      }
     >
       {missingDisclosures.length > 0 ? (
         <div

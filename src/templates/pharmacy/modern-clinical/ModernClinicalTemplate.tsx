@@ -1,20 +1,23 @@
 import { useMemo, type CSSProperties } from 'react';
-import { PublicSubpageContent } from '../../../components/PublicPageChrome.js';
 import { usePublicPage } from '../../../engine/PublicRouterContext.js';
 import type { TemplateProps } from '../../../types/index.js';
+import { HomePage } from './HomePage.js';
 import {
-  ContactAndQrSection,
-  FooterSection,
-  PharmacyInfoSection,
-} from './ComplianceAndContact.js';
-import { HeaderAndHero } from './HeroAndTrust.js';
-import { MedicineDirectory } from './MedicineDirectory.js';
-import { sanitizeSiteForTemplate03 } from './helpers.js';
+  AboutPage,
+  CompliancePage,
+  ContactPage,
+  PharmacistsPage,
+  PrivacyPage,
+  ServicesPage,
+} from './InnerPages.js';
+import { EditorialFooter, EditorialHeader } from './Layout.js';
+import { MedicinesPage } from './MedicineDirectory.js';
+import { resolveTemplate03Palette, sanitizeSiteForTemplate03 } from './helpers.js';
 import './modern-clinical.css';
 
 export function ModernClinicalTemplate({ data: rawData }: TemplateProps) {
   const data = useMemo(() => sanitizeSiteForTemplate03(rawData), [rawData]);
-  const { website: w } = data;
+  const palette = useMemo(() => resolveTemplate03Palette(data.website), [data.website]);
   const { currentPage } = usePublicPage();
 
   return (
@@ -22,31 +25,34 @@ export function ModernClinicalTemplate({ data: rawData }: TemplateProps) {
       className="mc03"
       style={
         {
-          '--mc-brand': w.primaryColor,
-          '--mc-accent': w.accentColor,
+          '--mc-plum': palette.plum,
+          '--mc-teal': palette.teal,
         } as CSSProperties
       }
     >
-      <HeaderAndHero data={data} />
+      <EditorialHeader data={data} />
 
-      <main id="top">
-        {currentPage === 'home' ? (
-          <>
-            <MedicineDirectory data={data} />
-            <PharmacyInfoSection data={data} />
-            <ContactAndQrSection data={data} />
-          </>
+      <main id="top" className="mc-main">
+        {currentPage === 'medicines' ? (
+          <MedicinesPage data={data} />
+        ) : currentPage === 'about' ? (
+          <AboutPage data={data} />
+        ) : currentPage === 'services' ? (
+          <ServicesPage data={data} />
+        ) : currentPage === 'pharmacists' ? (
+          <PharmacistsPage data={data} />
+        ) : currentPage === 'compliance' ? (
+          <CompliancePage data={data} />
+        ) : currentPage === 'contact' ? (
+          <ContactPage data={data} />
+        ) : currentPage === 'privacy-policy' ? (
+          <PrivacyPage data={data} />
         ) : (
-          <PublicSubpageContent
-            data={data}
-            page={currentPage}
-            tone="light"
-            strictPublicData
-          />
+          <HomePage data={data} />
         )}
       </main>
 
-      <FooterSection data={data} />
+      <EditorialFooter data={data} />
     </div>
   );
 }

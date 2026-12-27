@@ -76,6 +76,15 @@ describe('Host-bound public website', () => {
     expect(parsePublicPage('/contact')).toBe('contact');
     expect(parsePublicPage('/', '?preview=1&page=compliance')).toBe('compliance');
     expect(parsePublicPage('/', '', '#/privacy-policy')).toBe('privacy-policy');
+
+    // Extended multi-page routes are opt-in only (Templates 01/02 keep falling back to home).
+    for (const seg of ['medicines', 'about', 'services', 'pharmacists'] as const) {
+      expect(parsePublicPage(`/${seg}`)).toBe('home');
+      expect(parsePublicPage(`/${seg}`, '', '', true)).toBe(seg);
+      expect(parsePublicPage('/', `?preview=1&page=${seg}`, '', true)).toBe(seg);
+      expect(parsePublicPage('/', '', `#/${seg}`, true)).toBe(seg);
+    }
+    expect(parsePublicPage('/unknown-route', '', '', true)).toBe('home');
   });
 
   it('uses VITE_API_URL when configured and falls back to same-origin /api/v1', async () => {
