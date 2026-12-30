@@ -294,7 +294,13 @@ function parsePdfFilename(disposition: string | null, fallbackSlug: string): str
   if (disposition) {
     const match = /filename\*?=(?:UTF-8''|")?([^";\r\n]+)"?/i.exec(disposition);
     if (match?.[1]) {
-      const candidate = decodeURIComponent(match[1]).replace(/[^a-zA-Z0-9._-]/g, '-');
+      let decoded = match[1];
+      try {
+        decoded = decodeURIComponent(match[1]);
+      } catch {
+        decoded = match[1];
+      }
+      const candidate = decoded.replace(/[^a-zA-Z0-9._-]/g, '-');
       if (candidate.toLowerCase().endsWith('.pdf')) return candidate;
     }
   }
