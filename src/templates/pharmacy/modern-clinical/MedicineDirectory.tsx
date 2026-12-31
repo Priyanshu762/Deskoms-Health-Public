@@ -14,6 +14,7 @@ import {
 } from '../../../components/StockControls.js';
 import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
 import { usePublicPage } from '../../../engine/PublicRouterContext.js';
+import { MedicineShowcase } from '../../../components/MedicineShowcase.js';
 import type { TemplateProps } from '../../../types/index.js';
 import { InnerPageHero, PageLink } from './Layout.js';
 import { formatIstDate } from './helpers.js';
@@ -260,7 +261,9 @@ export function MedicinesPage({ data }: TemplateProps) {
               className="mc-select"
             >
               <option value="ALL">All availability</option>
-              {AVAILABILITY_STATUSES.map((st) => (
+              {AVAILABILITY_STATUSES.filter(
+                (st) => !stock.hideOutOfStock || st !== 'OUT_OF_STOCK',
+              ).map((st) => (
                 <option key={st} value={st}>
                   {availabilityLabel(st)}
                 </option>
@@ -292,69 +295,71 @@ export function MedicinesPage({ data }: TemplateProps) {
             <DownloadStockPdfButton stock={stock} tone="warm" compact />
           </div>
 
-          {visibleRows.length > 0 ? (
-            <div className="mc-table-shell">
-              <table
-                className={`mc-table ${hospital ? 'mc-hospital' : 'mc-retail'}`}
-                aria-labelledby="mc-results-heading"
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">Medicine (Brand)</th>
-                    <th scope="col">Generic / Composition</th>
-                    <th scope="col">Pack</th>
-                    <th scope="col">Availability</th>
-                    {hospital && (
-                      <>
-                        <th scope="col">Manufacturer &amp; Batch</th>
-                        <th scope="col" className="mc-money">
-                          Purchase (PTR)
-                        </th>
-                        <th scope="col" className="mc-money">
-                          Sale (PTC)
-                        </th>
-                      </>
-                    )}
-                    <th scope="col" className="mc-money">
-                      {hospital ? 'MRP' : 'Price (MRP)'}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleRows.map((item, idx) => (
-                    <DirectoryRow
-                      key={`${item.name}-${item.batchNo ?? idx}-${idx}`}
-                      item={item}
-                      hospital={hospital}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="mc-empty-box">
-              {stock.totalListed > 0 ? (
-                <>
-                  <p>
-                    No medicines matched your search
-                    {query.trim() ? ` for "${query.trim()}"` : ''}.
-                  </p>
-                  <div className="mc-empty-actions">
-                    <button type="button" onClick={clearFilters} className="mc-btn-outline-sm">
-                      Clear search &amp; filters
-                    </button>
-                    {p.contact.phone && (
-                      <a href={formatTelUrl(p.contact.phone)} className="mc-btn-plum">
-                        Call {p.contact.phone}
-                      </a>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <p>No medicines have been listed yet. Contact the pharmacy directly for stock confirmation.</p>
-              )}
-            </div>
-          )}
+          <MedicineShowcase medicines={visibleRows} tone="warm">
+            {visibleRows.length > 0 ? (
+              <div className="mc-table-shell">
+                <table
+                  className={`mc-table ${hospital ? 'mc-hospital' : 'mc-retail'}`}
+                  aria-labelledby="mc-results-heading"
+                >
+                  <thead>
+                    <tr>
+                      <th scope="col">Medicine (Brand)</th>
+                      <th scope="col">Generic / Composition</th>
+                      <th scope="col">Pack</th>
+                      <th scope="col">Availability</th>
+                      {hospital && (
+                        <>
+                          <th scope="col">Manufacturer &amp; Batch</th>
+                          <th scope="col" className="mc-money">
+                            Purchase (PTR)
+                          </th>
+                          <th scope="col" className="mc-money">
+                            Sale (PTC)
+                          </th>
+                        </>
+                      )}
+                      <th scope="col" className="mc-money">
+                        {hospital ? 'MRP' : 'Price (MRP)'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleRows.map((item, idx) => (
+                      <DirectoryRow
+                        key={`${item.name}-${item.batchNo ?? idx}-${idx}`}
+                        item={item}
+                        hospital={hospital}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="mc-empty-box">
+                {stock.totalListed > 0 ? (
+                  <>
+                    <p>
+                      No medicines matched your search
+                      {query.trim() ? ` for "${query.trim()}"` : ''}.
+                    </p>
+                    <div className="mc-empty-actions">
+                      <button type="button" onClick={clearFilters} className="mc-btn-outline-sm">
+                        Clear search &amp; filters
+                      </button>
+                      {p.contact.phone && (
+                        <a href={formatTelUrl(p.contact.phone)} className="mc-btn-plum">
+                          Call {p.contact.phone}
+                        </a>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <p>No medicines have been listed yet. Contact the pharmacy directly for stock confirmation.</p>
+                )}
+              </div>
+            )}
+          </MedicineShowcase>
 
           <InfiniteScrollSentinel stock={stock} tone="warm" />
 

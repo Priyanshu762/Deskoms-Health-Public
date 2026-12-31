@@ -3,6 +3,11 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Phone, MessageCircle, Search, ShieldCheck, Clock, MapPin, X } from 'lucide-react';
 import { isHospitalOrInPatient, type StoreType } from '../shared/config.js';
 import type { PublicPharmacySiteData } from '../shared/types.js';
+import { MedicineShowcase } from './MedicineShowcase.js';
+import { safeCloudinaryImage } from '../lib/image.js';
+import { usePublicMedicines } from '../engine/PublicStockContext.js';
+
+export { safeCloudinaryImage };
 
 export function formatStoreTypeLabel(storeType?: StoreType, servesInPatients?: boolean): string {
   if (storeType === 'HOSPITAL') return 'Hospital / In-Patient Pharmacy';
@@ -24,26 +29,6 @@ export function stockConfirmationLabel(review?: PublicPharmacySiteData['pharmacy
   });
   const notice = review.status === 'OVERDUE' ? 'Weekly confirmation overdue. Check availability with the pharmacy. ' : '';
   return notice + 'Entire list last confirmed ' + time + ' IST';
-}
-
-export function safeCloudinaryImage(src?: string): string | undefined {
-  if (!src || /[<>\s\\]|\/(private|documents|authenticated)\//i.test(src)) return undefined;
-  if (/^\/images\/[\w.-]+\.(png|jpe?g|webp)$/i.test(src)) return src;
-  if (!/^https:\/\/res\.cloudinary\.com\//i.test(src)) return undefined;
-  try {
-    const parsed = new URL(src);
-    if (
-      parsed.protocol === 'https:' &&
-      parsed.hostname.toLowerCase() === 'res.cloudinary.com' &&
-      !parsed.username &&
-      !parsed.password
-    ) {
-      return parsed.href;
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
 }
 
 export function PharmacistAvatar({
@@ -311,6 +296,7 @@ export function MedicineSearchControls({
   dark?: boolean;
   actions?: React.ReactNode;
 }) {
+  const { hideOutOfStock } = usePublicMedicines([]);
   const hasFilters = Boolean(query.trim()) || statusFilter !== 'ALL';
 
   return (
@@ -360,7 +346,7 @@ export function MedicineSearchControls({
           <option value="ALL">All Availability</option>
           <option value="IN_STOCK">In Stock</option>
           <option value="LOW_STOCK">Low Stock</option>
-          <option value="OUT_OF_STOCK">Out of Stock</option>
+          {!hideOutOfStock ? <option value="OUT_OF_STOCK">Out of Stock</option> : null}
         </select>
         {hasFilters ? (
           <button
@@ -405,8 +391,8 @@ export function MedicineStockTable({
   const confirmation = stockConfirmationLabel(stockConfirmation);
   const warning = !stockConfirmation?.lastConfirmedAt || stockConfirmation.status === 'OVERDUE';
 
-  if (medicines.length === 0) {
-    return (
+  const tableBody =
+    medicines.length === 0 ? (
       <p
         className={`rounded-xl border border-dashed p-6 text-center text-sm ${
           isDark
@@ -418,11 +404,8 @@ export function MedicineStockTable({
       >
         No medicines matched your search. Call or WhatsApp {phone} for immediate availability.
       </p>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
+    ) : (
+      <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className={warning
           ? 'rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950'
@@ -668,6 +651,12 @@ export function MedicineStockTable({
         ))}
       </div>
     </div>
+    );
+
+  return (
+    <MedicineShowcase medicines={medicines} tone={tone}>
+      {tableBody}
+    </MedicineShowcase>
   );
 }
 

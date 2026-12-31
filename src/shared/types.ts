@@ -6,6 +6,7 @@ import type {
   DayOfWeek,
   DocumentCategory,
   InvoiceStatus,
+  MedicineDisplayStyle,
   MedicineSchedule,
   PaymentMethod,
   PharmacyStatus,
@@ -397,6 +398,34 @@ export interface PublicPharmacySiteData {
       ptr?: number;
       ptc?: number;
       mrp?: number;
+      sellingPrice?: number;
+      showOnWebsite?: boolean;
+      imageUrl?: string;
+      lastUpdatedAt: string;
+    }>;
+    featuredMedicines?: Array<{
+      serialNumber?: number;
+      units?: string;
+      name: string;
+      brandName?: string;
+      genericName?: string;
+      packing?: string;
+      strength?: string;
+      manufacturer?: string;
+      category?: string;
+      scheduleType?: MedicineSchedule;
+      storageCondition?: string;
+      availabilityStatus: AvailabilityStatus;
+      totalUnits?: number;
+      currentStock?: number;
+      batchNo?: string;
+      expiryDate?: string;
+      ptr?: number;
+      ptc?: number;
+      mrp?: number;
+      sellingPrice?: number;
+      showOnWebsite?: boolean;
+      imageUrl?: string;
       lastUpdatedAt: string;
     }>;
     medicineTotal?: number;
@@ -416,6 +445,8 @@ export interface PublicPharmacySiteData {
     showMedicines: boolean;
     showPharmacists: boolean;
     showLicence: boolean;
+    medicineDisplayStyle?: MedicineDisplayStyle;
+    hideOutOfStock?: boolean;
     status: WebsiteStatus;
     publicUrl: string;
   };

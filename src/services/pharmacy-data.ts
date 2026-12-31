@@ -248,6 +248,7 @@ export async function fetchPublicMedicinesPage(params: {
   limit?: number;
   search?: string;
   status?: string;
+  featuredOnly?: boolean;
   signal?: AbortSignal;
   apiBase?: string;
   hostname?: string;
@@ -265,6 +266,7 @@ export async function fetchPublicMedicinesPage(params: {
   if (params.cursor) qs.set('cursor', params.cursor);
   if (params.search?.trim()) qs.set('search', params.search.trim());
   if (params.status && params.status !== 'ALL') qs.set('status', params.status);
+  if (params.featuredOnly) qs.set('featuredOnly', 'true');
 
   const query = qs.toString();
   const path = query ? `medicines?${query}` : 'medicines';

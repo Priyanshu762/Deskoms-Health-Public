@@ -67,13 +67,14 @@ describe('Stock PDF download and infinite-scroll helpers', () => {
       limit: 50,
       search: 'Dolo',
       status: 'IN_STOCK',
+      featuredOnly: true,
       apiBase: '/api/v1',
       hostname: host,
       fetchFn,
     });
     expect(page.nextCursor).toBe('cursor-2');
     expect(fetchFn).toHaveBeenCalledWith(
-      '/api/v1/public/medicines?limit=50&cursor=cursor-1&search=Dolo&status=IN_STOCK',
+      '/api/v1/public/medicines?limit=50&cursor=cursor-1&search=Dolo&status=IN_STOCK&featuredOnly=true',
       expect.objectContaining({
         method: 'GET',
         headers: { 'x-public-site-key': site.resolution.siteKey },

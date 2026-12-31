@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import type { MedicineDisplayStyle } from '../shared/config.js';
 import type {
   PublicMedicineCounts,
   PublicMedicineItem,
@@ -16,6 +17,10 @@ export const PUBLIC_MEDICINE_PAGE_SIZE = 50;
 
 export interface PublicStockContextValue {
   items: PublicMedicineItem[];
+  featuredMedicines: PublicMedicineItem[];
+  displayStyle: MedicineDisplayStyle;
+  hideOutOfStock: boolean;
+  isFeaturedQuery: boolean;
   query: string;
   setQuery: (q: string) => void;
   statusFilter: string;
@@ -43,10 +48,17 @@ function filterLocalMedicines(
   medicines: PublicMedicineItem[],
   query: string,
   statusFilter: string,
+  hideOutOfStock = false,
+  featuredOnly = false,
 ): PublicMedicineItem[] {
   const q = query.trim().toLowerCase();
   return medicines.filter((m) => {
-    if (statusFilter !== 'ALL' && m.availabilityStatus !== statusFilter) return false;
+    if (featuredOnly && (!m.showOnWebsite || !m.imageUrl)) return false;
+    if (statusFilter !== 'ALL') {
+      if (m.availabilityStatus !== statusFilter) return false;
+    } else if (hideOutOfStock && m.availabilityStatus === 'OUT_OF_STOCK') {
+      return false;
+    }
     if (!q) return true;
     return (
       m.name.toLowerCase().includes(q) ||
@@ -97,7 +109,7 @@ function PaginatedStockProvider({
   pageSize: number;
   children: React.ReactNode;
 }) {
-  const { isPreviewMode } = usePublicPage();
+  const { isPreviewMode, upPharmacy } = usePublicPage();
   const [query, setQuery] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('ALL');
   const [pdfDownloading, setPdfDownloading] = React.useState(false);
@@ -106,6 +118,20 @@ function PaginatedStockProvider({
   const liveSite = data as Partial<LiveSite>;
   const hasLiveBinding = Boolean(!isPreviewMode && liveSite.resolution?.siteKey);
   const debouncedQuery = useDebouncedValue(query, hasLiveBinding ? 300 : 0);
+  const displayStyle: MedicineDisplayStyle = data.website.medicineDisplayStyle ?? 'table';
+  const hideOutOfStock = Boolean(data.website.hideOutOfStock);
+  const isFeaturedQuery =
+    !upPharmacy &&
+    (displayStyle === 'carousel' || displayStyle === 'grid' || displayStyle === 'compact-cards');
+
+  const featuredMedicines = React.useMemo(() => {
+    const source = data.pharmacy.featuredMedicines?.length
+      ? data.pharmacy.featuredMedicines
+      : data.pharmacy.medicines.filter((m) => m.showOnWebsite && m.imageUrl);
+    return hideOutOfStock
+      ? source.filter((m) => m.availabilityStatus !== 'OUT_OF_STOCK')
+      : source;
+  }, [data.pharmacy.featuredMedicines, data.pharmacy.medicines, hideOutOfStock]);
 
   const defaultCounts = React.useMemo(
     () => data.pharmacy.medicineCounts ?? computeCounts(data.pharmacy.medicines),
@@ -115,7 +141,7 @@ function PaginatedStockProvider({
 
   const isDefaultUnfiltered = debouncedQuery.trim() === '' && statusFilter === 'ALL';
   const useInitialServerPage = Boolean(
-    hasLiveBinding && isDefaultUnfiltered && data.pharmacy.medicinesPaginated,
+    hasLiveBinding && isDefaultUnfiltered && !isFeaturedQuery && data.pharmacy.medicinesPaginated,
   );
 
   const infinite = useInfiniteQuery({
@@ -125,6 +151,8 @@ function PaginatedStockProvider({
       hasLiveBinding ? liveSite.resolution!.siteKey : data.pharmacy.id,
       debouncedQuery.trim(),
       statusFilter,
+      hideOutOfStock,
+      isFeaturedQuery,
       pageSize,
     ],
     initialPageParam: null as string | null,
@@ -136,10 +164,17 @@ function PaginatedStockProvider({
           limit: pageSize,
           search: debouncedQuery.trim(),
           status: statusFilter,
+          featuredOnly: isFeaturedQuery,
           signal,
         });
       }
-      const matched = filterLocalMedicines(data.pharmacy.medicines, debouncedQuery, statusFilter);
+      const matched = filterLocalMedicines(
+        data.pharmacy.medicines,
+        debouncedQuery,
+        statusFilter,
+        hideOutOfStock,
+        isFeaturedQuery,
+      );
       const offset = pageParam ? Math.max(0, Number.parseInt(pageParam, 10) || 0) : 0;
       const slice = matched.slice(offset, offset + pageSize);
       const nextOffset = offset + slice.length;
@@ -214,6 +249,10 @@ function PaginatedStockProvider({
   const value = React.useMemo<PublicStockContextValue>(
     () => ({
       items,
+      featuredMedicines,
+      displayStyle,
+      hideOutOfStock,
+      isFeaturedQuery,
       query,
       setQuery,
       statusFilter,
@@ -242,6 +281,10 @@ function PaginatedStockProvider({
     }),
     [
       items,
+      featuredMedicines,
+      displayStyle,
+      hideOutOfStock,
+      isFeaturedQuery,
       query,
       statusFilter,
       totalListed,
@@ -307,6 +350,10 @@ export function usePublicMedicines(fallbackMedicines: PublicMedicineItem[]): Pub
 
   return {
     items: filtered,
+    featuredMedicines: fallbackMedicines.filter((m) => m.showOnWebsite && m.imageUrl),
+    displayStyle: 'table',
+    hideOutOfStock: false,
+    isFeaturedQuery: false,
     query,
     setQuery,
     statusFilter,

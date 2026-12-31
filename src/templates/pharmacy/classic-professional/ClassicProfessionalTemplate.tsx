@@ -125,7 +125,11 @@ export function ClassicProfessionalTemplate({ data }: TemplateProps) {
   const primaryPharmacist =
     pharmacy.pharmacists.find((p) => p.isPrimary) ?? pharmacy.pharmacists[0];
   const timingSummary = summarizeTimings(pharmacy.timings);
-  const quickMedicines = pharmacy.medicines.slice(0, 4);
+  const quickMedicines = (
+    stock.hideOutOfStock
+      ? pharmacy.medicines.filter((m) => m.availabilityStatus !== 'OUT_OF_STOCK')
+      : pharmacy.medicines
+  ).slice(0, 4);
 
   const healthTips = React.useMemo(() => {
     const tips: Array<{ title: string; body: string }> = [];

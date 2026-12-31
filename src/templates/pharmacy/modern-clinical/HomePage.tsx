@@ -79,8 +79,11 @@ export function HomePage({ data }: TemplateProps) {
     .map((s) => s?.trim())
     .find((s) => Boolean(s) && s !== heroTitle && s !== heroSubtitle);
 
-  const featuredMedicines = p.medicines.slice(0, 4);
-  const categories = [...new Set(p.medicines.map((m) => m.category?.trim()).filter(Boolean) as string[])].slice(0, 5);
+  const visiblePool = stock.hideOutOfStock
+    ? p.medicines.filter((m) => m.availabilityStatus !== 'OUT_OF_STOCK')
+    : p.medicines;
+  const featuredMedicines = visiblePool.slice(0, 4);
+  const categories = [...new Set(visiblePool.map((m) => m.category?.trim()).filter(Boolean) as string[])].slice(0, 5);
   const guidancePreview = safeStockGuidance(w.healthInfoText)[0];
 
   const handleHeroSearch = (event: React.FormEvent) => {

@@ -54,6 +54,7 @@ export const DOCUMENT_CATEGORIES = [
   'PHARMACIST_REG',
   'PHARMACIST_PHOTO',
   'STORE_LOGO',
+  'MEDICINE_IMAGE',
   'OTHER',
 ] as const;
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
@@ -75,6 +76,15 @@ export const MEDICINE_SCHEDULES = [
   'SCHEDULE_X',
 ] as const;
 export type MedicineSchedule = (typeof MEDICINE_SCHEDULES)[number];
+
+export const MEDICINE_DISPLAY_STYLES = [
+  'spotlight-list',
+  'carousel',
+  'grid',
+  'compact-cards',
+  'table',
+] as const;
+export type MedicineDisplayStyle = (typeof MEDICINE_DISPLAY_STYLES)[number];
 
 export const INVOICE_STATUSES = [
   'UNPAID',

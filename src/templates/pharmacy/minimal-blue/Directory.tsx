@@ -31,6 +31,7 @@ import {
   InfiniteScrollSentinel,
 } from '../../../components/StockControls.js';
 import { usePublicMedicines } from '../../../engine/PublicStockContext.js';
+import { MedicineShowcase } from '../../../components/MedicineShowcase.js';
 import type { TemplateProps } from '../../../types/index.js';
 
 type Entry = TemplateProps['data']['pharmacy']['medicines'][number];
@@ -482,7 +483,9 @@ export function Directory({ data }: TemplateProps) {
                   onChange={(e) => setStatusFilter(e.target.value)}
                 >
                   <option value="ALL">All Availability</option>
-                  {AVAILABILITY_STATUSES.map((s) => (
+                  {AVAILABILITY_STATUSES.filter(
+                    (s) => !stock.hideOutOfStock || s !== 'OUT_OF_STOCK',
+                  ).map((s) => (
                     <option key={s} value={s}>
                       {availabilityLabel(s)}
                     </option>
@@ -492,52 +495,54 @@ export function Directory({ data }: TemplateProps) {
               </div>
             </div>
 
-            {filtered.length ? (
-              <div className="mb-table-wrap">
-                <table className={hospital ? 'mb-hospital' : 'mb-retail'} aria-labelledby="mb-directory-title">
-                  <thead>
-                    <tr>
-                      <th scope="col">Medicine / Generic</th>
-                      <th scope="col">Pack</th>
-                      <th scope="col">Stock</th>
-                      {hospital && (
-                        <>
-                          <th scope="col">Manufacturer</th>
-                          <th scope="col" className="mb-money">
-                            Purchase
-                            <br />
-                            (PTR)
-                          </th>
-                          <th scope="col" className="mb-money">
-                            Sale
-                            <br />
-                            (PTC)
-                          </th>
-                        </>
-                      )}
-                      <th scope="col" className="mb-money">
-                        MRP
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filtered.map((item, i) => (
-                      <StockRow key={i} item={item} hospital={hospital} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="mb-empty">
-                {p.medicines.length ? (
-                  <>
-                    No medicines matched your search. <button onClick={clear}>Clear filters</button>
-                  </>
-                ) : (
-                  'No medicines have been listed yet.'
-                )}
-              </div>
-            )}
+            <MedicineShowcase medicines={filtered} tone="light">
+              {filtered.length ? (
+                <div className="mb-table-wrap">
+                  <table className={hospital ? 'mb-hospital' : 'mb-retail'} aria-labelledby="mb-directory-title">
+                    <thead>
+                      <tr>
+                        <th scope="col">Medicine / Generic</th>
+                        <th scope="col">Pack</th>
+                        <th scope="col">Stock</th>
+                        {hospital && (
+                          <>
+                            <th scope="col">Manufacturer</th>
+                            <th scope="col" className="mb-money">
+                              Purchase
+                              <br />
+                              (PTR)
+                            </th>
+                            <th scope="col" className="mb-money">
+                              Sale
+                              <br />
+                              (PTC)
+                            </th>
+                          </>
+                        )}
+                        <th scope="col" className="mb-money">
+                          MRP
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.map((item, i) => (
+                        <StockRow key={i} item={item} hospital={hospital} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="mb-empty">
+                  {stock.totalListed > 0 ? (
+                    <>
+                      No medicines matched your search. <button onClick={clear}>Clear filters</button>
+                    </>
+                  ) : (
+                    'No medicines have been listed yet.'
+                  )}
+                </div>
+              )}
+            </MedicineShowcase>
 
             <div className="mb-directory-foot">
               <InfiniteScrollSentinel stock={stock} tone="light" />
